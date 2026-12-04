@@ -51,6 +51,20 @@ struct MetricFormatTests {
 
     @Test func percentRoundsToWholeNumber() {
         #expect(MetricFormat.percent(23.4, locale: english) == "23%")
+        #expect(MetricFormat.percent(23.4, locale: portuguese).hasPrefix("23"))
+    }
+
+    @Test func loadUsesTheLocaleDecimalSeparator() {
+        let load = LoadAverage(oneMinute: 1.2, fiveMinutes: 0.95, fifteenMinutes: 0.8)
+        #expect(MetricFormat.load(load, locale: portuguese) == "1,20 0,95 0,80")
+    }
+
+    @Test func uptimeIsLocalized() {
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        let boot = now.addingTimeInterval(-(2 * 3_600 + 30 * 60))
+        let text = MetricFormat.uptime(since: boot, now: now, locale: portuguese)
+        #expect(text.contains("2"))
+        #expect(text.contains("30"))
     }
 
     @Test func temperatureRoundsToWholeDegrees() {

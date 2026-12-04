@@ -1,13 +1,13 @@
 import Darwin
 
 /// Raw tick counters of one CPU core. Counters are 32-bit and may wrap.
-public struct CPUTicks: Sendable, Equatable {
+struct CPUTicks: Sendable, Equatable {
     public var user: UInt32
     public var system: UInt32
     public var idle: UInt32
     public var nice: UInt32
 
-    public init(user: UInt32, system: UInt32, idle: UInt32, nice: UInt32) {
+    init(user: UInt32, system: UInt32, idle: UInt32, nice: UInt32) {
         self.user = user
         self.system = system
         self.idle = idle
@@ -22,13 +22,13 @@ public struct CPUUsage: Sendable, Equatable {
     /// Usage of each core, each 0–100.
     public let perCorePercent: [Double]
 
-    public init(totalPercent: Double, perCorePercent: [Double]) {
+    init(totalPercent: Double, perCorePercent: [Double]) {
         self.totalPercent = totalPercent
         self.perCorePercent = perCorePercent
     }
 
     /// Returns `nil` when the two readings cannot be compared (first reading or core count changed).
-    public static func usage(from previous: [CPUTicks], to current: [CPUTicks]) -> CPUUsage? {
+    static func usage(from previous: [CPUTicks], to current: [CPUTicks]) -> CPUUsage? {
         guard !current.isEmpty, previous.count == current.count else {
             return nil
         }
@@ -59,11 +59,13 @@ private struct TickDelta {
         TickDelta.percent(busy: busy, total: total)
     }
 
+    private static let percentScale = 100.0
+
     static func percent(busy: Double, total: Double) -> Double {
         guard total > 0 else {
             return 0
         }
-        return min(100, busy / total * 100)
+        return min(percentScale, busy / total * percentScale)
     }
 }
 

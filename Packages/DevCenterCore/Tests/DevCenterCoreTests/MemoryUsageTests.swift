@@ -15,7 +15,8 @@ struct MemoryUsageTests {
         )
         #expect(usage.appBytes == 400)
         #expect(usage.usedBytes == 650)
-        #expect(usage.usedPercent == 65)
+        #expect(usage.fraction(of: usage.usedBytes) == 0.65)
+        #expect(usage.freeBytes == 350)
     }
 
     @Test func purgeableLargerThanInternalGivesZeroApp() {

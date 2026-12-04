@@ -24,6 +24,22 @@ struct DockerPayloadTests {
         #expect(stats.cpu.containerTotal > 0)
         #expect(stats.cpu.systemTotal > 0)
         #expect(stats.memoryUsageBytes > stats.inactiveFileBytes)
-        #expect(stats.memoryLimitBytes > 0)
+    }
+
+    @Test func missingOnlineCPUsFallsBackToPerCPUList() throws {
+        let json = #"""
+        {"cpu_stats": {"cpu_usage": {"total_usage": 10, "percpu_usage": [5, 5, 0]}, "system_cpu_usage": 100, "online_cpus": 0},
+         "memory_stats": {}}
+        """#
+        let payload = try JSONDecoder().decode(ContainerStatsPayload.self, from: Data(json.utf8))
+        #expect(payload.toStats().cpu.onlineCPUs == 3)
+    }
+
+    @Test func missingCPUCountsFallBackToOne() throws {
+        let json = #"""
+        {"cpu_stats": {"cpu_usage": {"total_usage": 10}}, "memory_stats": {}}
+        """#
+        let payload = try JSONDecoder().decode(ContainerStatsPayload.self, from: Data(json.utf8))
+        #expect(payload.toStats().cpu.onlineCPUs == 1)
     }
 }

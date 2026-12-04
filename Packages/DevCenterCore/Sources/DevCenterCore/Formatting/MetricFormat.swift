@@ -7,6 +7,9 @@ public enum MetricFormat {
 
     private static let byteUnits = ["B", "KB", "MB", "GB", "TB"]
     private static let bytesPerUnit = 1024.0
+    /// From this value up, sizes show no decimals ("428 GB" rather than "427.9 GB").
+    private static let wholeNumberThreshold = 100.0
+    private static let percentScale = 100.0
 
     /// Binary units (1 KB = 1024 B) with one decimal below 100 and none above,
     /// e.g. "946 B", "1.5 GB", "428 GB". Never spells out "Zero".
@@ -29,7 +32,7 @@ public enum MetricFormat {
         if unitIndex == 0 {
             return 0
         }
-        if value >= 100 {
+        if value >= wholeNumberThreshold {
             return 0
         }
         return 1
@@ -48,7 +51,7 @@ public enum MetricFormat {
         guard let percent, percent.isFinite else {
             return unavailable
         }
-        let fraction = percent / 100
+        let fraction = percent / percentScale
         return fraction.formatted(.percent.precision(.fractionLength(0)).locale(locale))
     }
 
@@ -77,6 +80,7 @@ public enum MetricFormat {
         return elapsed.formatted(style.locale(locale))
     }
 
+    /// Always Celsius: the sensors report it, and the menu bar app has no unit setting.
     public static func temperature(celsius: Double?) -> String {
         guard let celsius, celsius.isFinite else {
             return unavailable

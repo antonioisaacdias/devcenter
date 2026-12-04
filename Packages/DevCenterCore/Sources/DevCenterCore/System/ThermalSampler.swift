@@ -24,6 +24,8 @@ final class ThermalSampler {
     private static let sensorUsage = 5
     private static let temperatureEventType: Int64 = 15
     private static let temperatureField = Int32(15 << 16)
+    /// Readings outside this range are sensor noise (one sensor reports -9201 °C).
+    private static let plausibleCelsius = 1.0...150.0
 
     private let functions: Functions?
     /// Services stop answering once their client is released, so the client is kept alive.
@@ -64,7 +66,7 @@ final class ThermalSampler {
                 return nil
             }
             let value = functions.getFloatValue(event, Self.temperatureField)
-            guard value > 0, value < 150 else {
+            guard Self.plausibleCelsius.contains(value) else {
                 return nil
             }
             return value

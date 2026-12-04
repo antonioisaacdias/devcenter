@@ -7,6 +7,8 @@ extension ContainerRuntimeError {
         switch self {
         case .colimaNotInstalled:
             return "Colima is not installed"
+        case .colimaTimedOut:
+            return "Colima did not respond"
         case .colimaFailed(let exitCode):
             return "Colima failed (exit code \(Int(exitCode)))"
         case .dockerUnreachable:

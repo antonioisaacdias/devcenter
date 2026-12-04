@@ -7,6 +7,9 @@ actor FakeContainerRuntime: ContainerRuntime {
     var statsByContainerID: [String: ContainerStats] = [:]
     var actionResult: Result<Void, ContainerRuntimeError> = .success(())
     private(set) var performedActions: [ContainerAction] = []
+    /// When set, `perform` waits here until `releaseAction()` is called.
+    private var isHoldingActions = false
+    private var heldAction: CheckedContinuation<Void, Never>?
 
     func setProfiles(_ result: Result<[ColimaProfile], ContainerRuntimeError>) {
         profilesResult = result
@@ -22,6 +25,19 @@ actor FakeContainerRuntime: ContainerRuntime {
 
     func setActionResult(_ result: Result<Void, ContainerRuntimeError>) {
         actionResult = result
+    }
+
+    func holdActions() {
+        isHoldingActions = true
+    }
+
+    var hasHeldAction: Bool {
+        heldAction != nil
+    }
+
+    func releaseAction() {
+        heldAction?.resume()
+        heldAction = nil
     }
 
     func listProfiles() async throws(ContainerRuntimeError) -> [ColimaProfile] {
@@ -41,6 +57,9 @@ actor FakeContainerRuntime: ContainerRuntime {
 
     func perform(_ action: ContainerAction, on container: Container, in profile: ColimaProfile) async throws(ContainerRuntimeError) {
         performedActions.append(action)
+        if isHoldingActions {
+            await withCheckedContinuation { heldAction = $0 }
+        }
         try actionResult.get()
     }
 }

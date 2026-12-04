@@ -17,11 +17,7 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section("General") {
-                Toggle("Launch at login", isOn: $isLaunchAtLoginEnabled)
-                    .onChange(of: isLaunchAtLoginEnabled) { _, isEnabled in
-                        LaunchAtLogin.setEnabled(isEnabled)
-                        isLaunchAtLoginEnabled = LaunchAtLogin.isEnabled
-                    }
+                Toggle("Launch at login", isOn: launchAtLoginBinding)
 
                 Picker("Polling interval", selection: $pollingBaseSeconds) {
                     ForEach(PollingPlan.allowedBaseSeconds, id: \.self) { seconds in
@@ -33,11 +29,11 @@ struct SettingsView: View {
             }
 
             Section {
-                Stepper(value: $alertCPUElevatedPercent, in: Self.cpuPercentFloor...alertCPUCriticalPercent, step: Self.cpuPercentStep) {
-                    LabeledContent("Orange when CPU reaches", value: "\(alertCPUElevatedPercent)%")
+                Stepper(value: $alertCPUElevatedPercent, in: elevatedRange, step: Self.cpuPercentStep) {
+                    LabeledContent("Orange when CPU reaches", value: MetricFormat.percent(Double(alertCPUElevatedPercent)))
                 }
-                Stepper(value: $alertCPUCriticalPercent, in: alertCPUElevatedPercent...100, step: Self.cpuPercentStep) {
-                    LabeledContent("Red when CPU reaches", value: "\(alertCPUCriticalPercent)%")
+                Stepper(value: $alertCPUCriticalPercent, in: criticalRange, step: Self.cpuPercentStep) {
+                    LabeledContent("Red when CPU reaches", value: MetricFormat.percent(Double(alertCPUCriticalPercent)))
                 }
                 Picker("CPU average over", selection: $alertWindowSeconds) {
                     ForEach(AlertThresholds.allowedWindowSeconds, id: \.self) { seconds in
@@ -59,6 +55,28 @@ struct SettingsView: View {
         .formStyle(.grouped)
         .frame(width: 440)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The toggle shows what `SMAppService` reports. Writing it only in this setter (no
+    /// `onChange`) keeps a refused or pending registration from triggering an unregister.
+    private var launchAtLoginBinding: Binding<Bool> {
+        Binding {
+            isLaunchAtLoginEnabled
+        } set: { isEnabled in
+            LaunchAtLogin.setEnabled(isEnabled)
+            isLaunchAtLoginEnabled = LaunchAtLogin.isEnabled
+        }
+    }
+
+    /// Bounds stay valid even if stored values were edited by hand (a reversed range traps).
+    private var elevatedRange: ClosedRange<Int> {
+        let upper = min(max(alertCPUCriticalPercent, Self.cpuPercentFloor), AlertThresholds.maximumCPUPercent)
+        return Self.cpuPercentFloor...upper
+    }
+
+    private var criticalRange: ClosedRange<Int> {
+        let lower = min(max(alertCPUElevatedPercent, Self.cpuPercentFloor), AlertThresholds.maximumCPUPercent)
+        return lower...AlertThresholds.maximumCPUPercent
     }
 
     @ViewBuilder

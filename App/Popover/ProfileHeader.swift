@@ -6,9 +6,7 @@ struct ProfileHeader: View {
 
     var body: some View {
         HStack {
-            Circle()
-                .fill(profile.isRunning ? Color.green : Color.secondary)
-                .frame(width: 6, height: 6)
+            StatusDot(color: profile.isRunning ? .green : .secondary)
             Text(profile.name)
                 .font(.subheadline.bold())
             Spacer()

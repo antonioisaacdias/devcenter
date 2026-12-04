@@ -7,7 +7,7 @@ public struct LoadAverage: Sendable, Equatable {
     public let fiveMinutes: Double
     public let fifteenMinutes: Double
 
-    public init(oneMinute: Double, fiveMinutes: Double, fifteenMinutes: Double) {
+    init(oneMinute: Double, fiveMinutes: Double, fifteenMinutes: Double) {
         self.oneMinute = oneMinute
         self.fiveMinutes = fiveMinutes
         self.fifteenMinutes = fifteenMinutes
@@ -16,9 +16,12 @@ public struct LoadAverage: Sendable, Equatable {
 
 /// Reads load averages and boot time.
 struct LoadSampler {
+    private static let averageCount: Int32 = 3
+    private static let microsecondsPerSecond = 1_000_000.0
+
     func sampleLoad() -> LoadAverage? {
-        var loads = [Double](repeating: 0, count: 3)
-        guard getloadavg(&loads, 3) == 3 else {
+        var loads = [Double](repeating: 0, count: Int(Self.averageCount))
+        guard getloadavg(&loads, Self.averageCount) == Self.averageCount else {
             return nil
         }
         return LoadAverage(oneMinute: loads[0], fiveMinutes: loads[1], fifteenMinutes: loads[2])
@@ -28,7 +31,7 @@ struct LoadSampler {
         guard let bootTime = Sysctl.value(named: "kern.boottime", as: timeval.self) else {
             return nil
         }
-        let seconds = Double(bootTime.tv_sec) + Double(bootTime.tv_usec) / 1_000_000
+        let seconds = Double(bootTime.tv_sec) + Double(bootTime.tv_usec) / Self.microsecondsPerSecond
         return Date(timeIntervalSince1970: seconds)
     }
 }

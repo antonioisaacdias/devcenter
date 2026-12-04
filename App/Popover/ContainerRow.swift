@@ -2,6 +2,8 @@ import DevCenterCore
 import SwiftUI
 
 struct ContainerRow: View {
+    private static let staleOpacity = 0.5
+
     let container: Container
     let usage: ContainerUsage?
     let actionState: ContainerActionState?
@@ -12,12 +14,12 @@ struct ContainerRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
-                Circle()
-                    .fill(stateColor)
-                    .frame(width: 6, height: 6)
+                StatusDot(color: stateColor)
+                    .help(container.statusText)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(container.name)
                         .lineLimit(1)
+                        .help(container.statusText)
                     Text(container.image)
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -40,7 +42,7 @@ struct ContainerRow: View {
                     .foregroundStyle(.red)
             }
         }
-        .opacity(isStale ? 0.5 : 1)
+        .opacity(isStale ? Self.staleOpacity : 1)
     }
 
     @ViewBuilder
@@ -79,18 +81,29 @@ struct ContainerRow: View {
     }
 }
 
-/// Host ports as "3310→3306"; each opens http://localhost:<host port>.
+/// Host ports as "3310→3306". TCP ports open http://localhost:<host port>; others are plain text.
 private struct PortLinks: View {
     let ports: [ContainerPort]
 
     var body: some View {
         HStack(spacing: 6) {
             ForEach(ports, id: \.self) { port in
-                if let hostPort = port.publicPort, let url = URL(string: "http://localhost:\(hostPort)") {
-                    Link("\(hostPort)→\(port.privatePort)", destination: url)
-                        .font(.caption2.monospacedDigit())
-                }
+                portView(port)
             }
+        }
+        .font(.caption2.monospacedDigit())
+    }
+
+    @ViewBuilder
+    private func portView(_ port: ContainerPort) -> some View {
+        let mapping = "\(port.publicPort.map(String.init) ?? "")→\(port.privatePort)"
+        if let url = port.localURL {
+            Link(destination: url) {
+                Text(verbatim: mapping)
+            }
+        } else {
+            Text(verbatim: mapping)
+                .foregroundStyle(.secondary)
         }
     }
 }

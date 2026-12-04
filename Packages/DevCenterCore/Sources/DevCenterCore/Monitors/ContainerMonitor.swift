@@ -1,4 +1,5 @@
 import Observation
+import os
 
 /// Containers of one Colima profile.
 public struct ProfileContainers: Sendable, Equatable, Identifiable {
@@ -8,7 +9,7 @@ public struct ProfileContainers: Sendable, Equatable, Identifiable {
     /// Set when the last refresh failed; `containers` then holds the last known list.
     public let refreshError: ContainerRuntimeError?
 
-    public init(profile: ColimaProfile, containers: [Container], refreshError: ContainerRuntimeError?) {
+    init(profile: ColimaProfile, containers: [Container], refreshError: ContainerRuntimeError?) {
         self.profile = profile
         self.containers = containers
         self.refreshError = refreshError
@@ -75,12 +76,18 @@ public final class ContainerMonitor {
         }
     }
 
+    /// Whether the list and stats loops are running. Exposed for tests.
+    var hasPollingTasks: Bool {
+        listTask != nil && statsTask != nil
+    }
+
     func performAndRefresh(_ action: ContainerAction, on container: Container, in profile: ColimaProfile) async {
         actionStates[container.id] = .running(action)
         do {
             try await runtime.perform(action, on: container, in: profile)
             actionStates[container.id] = nil
         } catch {
+            Log.containers.error("\(action.rawValue, privacy: .public) \(container.name, privacy: .public) failed: \(String(describing: error), privacy: .public)")
             actionStates[container.id] = .failed(error)
         }
         await refreshContainers()
@@ -94,6 +101,7 @@ public final class ContainerMonitor {
             state = .colimaNotInstalled
             return
         } catch {
+            Log.containers.debug("Listing profiles failed: \(String(describing: error), privacy: .public)")
             markProfilesFailed(with: error)
             return
         }
@@ -137,6 +145,7 @@ public final class ContainerMonitor {
             let containers = try await runtime.listContainers(in: profile)
             return ProfileContainers(profile: profile, containers: containers, refreshError: nil)
         } catch {
+            Log.containers.debug("Listing containers of \(profile.name, privacy: .public) failed: \(String(describing: error), privacy: .public)")
             let lastKnown = lastKnownContainers(of: profile)
             return ProfileContainers(profile: profile, containers: lastKnown, refreshError: error)
         }
@@ -189,12 +198,20 @@ public final class ContainerMonitor {
     private func startTasks() {
         if listTask == nil {
             listTask = repeatingTask(every: plan.containerList) { [weak self] in
-                await self?.refreshContainers()
+                guard let self else {
+                    return false
+                }
+                await self.refreshContainers()
+                return true
             }
         }
         if statsTask == nil {
             statsTask = repeatingTask(every: plan.containerStats) { [weak self] in
-                await self?.refreshStats()
+                guard let self else {
+                    return false
+                }
+                await self.refreshStats()
+                return true
             }
         }
     }

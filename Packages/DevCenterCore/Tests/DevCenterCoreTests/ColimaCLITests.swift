@@ -27,7 +27,7 @@ struct ColimaCLITests {
 
     @Test func socketPathFollowsColimaHome() {
         let cli = ColimaCLI(environment: ["COLIMA_HOME": "/tmp/colima-home"])
-        let profile = ColimaProfile(name: "work", isRunning: true, cpuCount: 2, memoryBytes: 0, diskBytes: 0, runtime: "docker")
+        let profile = ColimaProfile(name: "work", isRunning: true, cpuCount: 2, memoryBytes: 0, runtime: "docker")
         #expect(cli.dockerSocketPath(for: profile) == "/tmp/colima-home/work/docker.sock")
     }
 }

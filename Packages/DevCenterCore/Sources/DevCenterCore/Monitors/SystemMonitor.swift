@@ -10,27 +10,27 @@ public final class SystemMonitor {
     public private(set) var network: NetworkSnapshot?
     public private(set) var topProcesses: TopProcesses?
     public private(set) var systemInfo: SystemInfo?
+    /// Color state of the menu bar icon. Only assigned when it changes, so the menu bar
+    /// label does not re-render on every sample.
+    public private(set) var alertLevel = SystemAlertLevel.normal
 
     /// Each history holds up to `History.length` samples, oldest first.
     public private(set) var cpuHistory: [Double] = []
     public private(set) var downloadHistory: [Double] = []
     public private(set) var uploadHistory: [Double] = []
 
-    /// Color state of the menu bar icon under the user's thresholds.
-    public func alertLevel(for thresholds: AlertThresholds) -> SystemAlertLevel {
-        SystemAlertLevel.level(cpuHistory: cpuHistory, pressure: memory?.pressure, thresholds: thresholds)
-    }
-
     private let sampler: SystemSampler
     @ObservationIgnored private var plan: PollingPlan
+    @ObservationIgnored private var alertThresholds: AlertThresholds
     @ObservationIgnored private var isDetailedPollingEnabled = false
     @ObservationIgnored private var liveTask: Task<Void, Never>?
     @ObservationIgnored private var processesTask: Task<Void, Never>?
     @ObservationIgnored private var systemInfoTask: Task<Void, Never>?
 
-    public init(sampler: SystemSampler, plan: PollingPlan) {
+    public init(sampler: SystemSampler, plan: PollingPlan, alertThresholds: AlertThresholds) {
         self.sampler = sampler
         self.plan = plan
+        self.alertThresholds = alertThresholds
     }
 
     /// Starts the always-on live metrics loop.
@@ -39,7 +39,11 @@ public final class SystemMonitor {
             return
         }
         liveTask = repeatingTask(every: plan.liveMetrics) { [weak self] in
-            await self?.refreshLiveMetrics()
+            guard let self else {
+                return false
+            }
+            await self.refreshLiveMetrics()
+            return true
         }
     }
 
@@ -65,6 +69,17 @@ public final class SystemMonitor {
             stopDetailedTasks()
             startDetailedTasks()
         }
+        updateAlertLevel()
+    }
+
+    public func setAlertThresholds(_ thresholds: AlertThresholds) {
+        alertThresholds = thresholds
+        updateAlertLevel()
+    }
+
+    /// Whether the popover-only loops are running. Exposed for tests.
+    var hasDetailedTasks: Bool {
+        processesTask != nil && systemInfoTask != nil
     }
 
     func apply(_ metrics: LiveMetrics) {
@@ -77,6 +92,19 @@ public final class SystemMonitor {
         if let rate = metrics.network?.rate {
             downloadHistory.append(rate.downloadBytesPerSecond, keepingLast: History.length)
             uploadHistory.append(rate.uploadBytesPerSecond, keepingLast: History.length)
+        }
+        updateAlertLevel()
+    }
+
+    private func updateAlertLevel() {
+        let newLevel = SystemAlertLevel.level(
+            cpuHistory: cpuHistory,
+            pressure: memory?.pressure,
+            thresholds: alertThresholds,
+            windowSamples: alertThresholds.windowSamples(sampleInterval: plan.liveMetrics)
+        )
+        if newLevel != alertLevel {
+            alertLevel = newLevel
         }
     }
 
@@ -95,12 +123,20 @@ public final class SystemMonitor {
     private func startDetailedTasks() {
         if processesTask == nil {
             processesTask = repeatingTask(every: plan.topProcesses) { [weak self] in
-                await self?.refreshTopProcesses()
+                guard let self else {
+                    return false
+                }
+                await self.refreshTopProcesses()
+                return true
             }
         }
         if systemInfoTask == nil {
             systemInfoTask = repeatingTask(every: plan.systemInfo) { [weak self] in
-                await self?.refreshSystemInfo()
+                guard let self else {
+                    return false
+                }
+                await self.refreshSystemInfo()
+                return true
             }
         }
     }

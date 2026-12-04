@@ -12,7 +12,7 @@ public struct DiskUsage: Sendable, Equatable {
         return totalBytes - availableBytes
     }
 
-    public init(totalBytes: UInt64, availableBytes: UInt64) {
+    init(totalBytes: UInt64, availableBytes: UInt64) {
         self.totalBytes = totalBytes
         self.availableBytes = availableBytes
     }

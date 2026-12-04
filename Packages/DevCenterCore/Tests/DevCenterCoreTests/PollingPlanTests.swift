@@ -11,4 +11,9 @@ struct PollingPlanTests {
         #expect(plan.containerStats == .seconds(baseSeconds * 5))
         #expect(plan.systemInfo == .seconds(baseSeconds * 10))
     }
+
+    @Test(arguments: [0, -3, 7])
+    func unsupportedBaseFallsBackToDefault(baseSeconds: Int) {
+        #expect(PollingPlan(baseSeconds: baseSeconds).baseInterval == .seconds(PollingPlan.defaultBaseSeconds))
+    }
 }

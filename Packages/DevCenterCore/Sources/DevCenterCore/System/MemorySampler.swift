@@ -7,7 +7,7 @@ public enum MemoryPressure: Sendable, Equatable {
     case critical
 
     /// Maps the kernel level (1, 2, 4) to a case; any other value is `nil`.
-    public init?(kernelLevel: Int32) {
+    init?(kernelLevel: Int32) {
         switch kernelLevel {
         case 1:
             self = .normal
@@ -40,15 +40,15 @@ public struct MemoryUsage: Sendable, Equatable {
         return totalBytes - usedBytes
     }
 
-    /// Used memory as 0–100 of total.
-    public var usedPercent: Double {
+    /// Share of total memory that `bytes` represents, 0–1.
+    public func fraction(of bytes: UInt64) -> Double {
         guard totalBytes > 0 else {
             return 0
         }
-        return Double(usedBytes) / Double(totalBytes) * 100
+        return Double(bytes) / Double(totalBytes)
     }
 
-    public init(
+    init(
         totalBytes: UInt64,
         appBytes: UInt64,
         wiredBytes: UInt64,
@@ -66,7 +66,7 @@ public struct MemoryUsage: Sendable, Equatable {
     }
 
     /// Builds usage from kernel page counts. App memory is internal pages minus purgeable pages.
-    public static func fromPages(
+    static func fromPages(
         pageSize: UInt64,
         internalPages: UInt64,
         purgeablePages: UInt64,

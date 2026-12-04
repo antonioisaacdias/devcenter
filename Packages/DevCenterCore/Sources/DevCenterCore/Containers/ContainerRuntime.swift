@@ -1,6 +1,7 @@
 /// Failures at the container runtime boundary. The App turns each case into localized text.
 public enum ContainerRuntimeError: Error, Sendable, Equatable {
     case colimaNotInstalled
+    case colimaTimedOut
     case colimaFailed(exitCode: Int32)
     case dockerUnreachable
     case dockerRejected(statusCode: Int, message: String)

@@ -12,6 +12,12 @@ struct HistorySeries: Identifiable {
 /// Area chart of the last `History.length` samples. Animations are off because data
 /// changes every second.
 struct HistoryChart: View {
+    /// Y axis top for charts of 0–100 percentages.
+    static let percentUpperBound = 100.0
+    private static let height: CGFloat = 40
+    /// Smallest Y axis top for auto-scaled charts, so an all-zero series still draws.
+    private static let minimumAutoUpperBound = 1.0
+
     let series: [HistorySeries]
     /// Fixed top of the Y axis (100 for percentages); `nil` scales to the data.
     var upperBound: Double?
@@ -40,7 +46,7 @@ struct HistoryChart: View {
         .chartYScale(domain: 0...yAxisTop)
         .chartXAxis(.hidden)
         .chartYAxis(.hidden)
-        .frame(height: 40)
+        .frame(height: Self.height)
         .transaction { transaction in
             transaction.animation = nil
         }
@@ -51,6 +57,6 @@ struct HistoryChart: View {
             return upperBound
         }
         let peak = series.flatMap(\.values).max() ?? 0
-        return max(peak, 1)
+        return max(peak, Self.minimumAutoUpperBound)
     }
 }

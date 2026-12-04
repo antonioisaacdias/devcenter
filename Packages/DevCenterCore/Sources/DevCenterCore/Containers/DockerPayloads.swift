@@ -90,7 +90,6 @@ struct ContainerStatsPayload: Decodable {
         }
 
         let usage: UInt64?
-        let limit: UInt64?
         let stats: Details?
     }
 
@@ -110,8 +109,7 @@ struct ContainerStatsPayload: Decodable {
                 onlineCPUs: onlineCPUCount()
             ),
             memoryUsageBytes: memoryStats.usage ?? 0,
-            inactiveFileBytes: memoryStats.stats?.inactiveFile ?? 0,
-            memoryLimitBytes: memoryStats.limit ?? 0
+            inactiveFileBytes: memoryStats.stats?.inactiveFile ?? 0
         )
     }
 

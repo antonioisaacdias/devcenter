@@ -6,7 +6,7 @@ import os
 struct PopoverView: View {
     private static let width: CGFloat = 360
     private static let maxHeight: CGFloat = 720
-    private static let logger = Logger(subsystem: "local.devcenter", category: "Popover")
+    private static let logger = Logger(subsystem: Log.subsystem, category: "Popover")
 
     @Environment(SystemMonitor.self) private var systemMonitor
     @Environment(ContainerMonitor.self) private var containerMonitor
@@ -42,7 +42,7 @@ struct PopoverView: View {
                 uploadHistory: systemMonitor.uploadHistory
             )
             TopProcessesSection(topProcesses: systemMonitor.topProcesses)
-            SystemInfoRow(info: systemMonitor.systemInfo)
+            SystemInfoSection(info: systemMonitor.systemInfo)
             ContainersSection()
             FooterBar()
                 .padding(.horizontal, 4)

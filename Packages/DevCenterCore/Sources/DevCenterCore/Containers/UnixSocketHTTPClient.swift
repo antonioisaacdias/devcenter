@@ -4,6 +4,9 @@ import Foundation
 /// Minimal HTTP/1.1 client over a Unix domain socket (the Docker daemon socket).
 /// Blocking socket calls run on a GCD queue, never on the Swift cooperative pool.
 struct UnixSocketHTTPClient: Sendable {
+    private static let attosecondsPerMicrosecond: Int64 = 1_000_000_000_000
+    private static let readChunkBytes = 64 * 1024
+
     let socketPath: String
 
     func send(_ request: HTTPRequest, timeout: Duration) async throws(SocketHTTPError) -> HTTPResponse {
@@ -43,7 +46,7 @@ struct UnixSocketHTTPClient: Sendable {
     private static func configure(_ descriptor: Int32, timeout: Duration) {
         let parts = timeout.components
         // A zero timeval means "wait forever", so sub-second timeouts keep their microseconds.
-        let microseconds = Int32(parts.attoseconds / 1_000_000_000_000)
+        let microseconds = Int32(parts.attoseconds / Self.attosecondsPerMicrosecond)
         var interval = timeval(tv_sec: Int(parts.seconds), tv_usec: microseconds)
         let intervalSize = socklen_t(MemoryLayout<timeval>.size)
         setsockopt(descriptor, SOL_SOCKET, SO_RCVTIMEO, &interval, intervalSize)
@@ -93,7 +96,7 @@ struct UnixSocketHTTPClient: Sendable {
 
     private static func readToEnd(from descriptor: Int32, deadline: ContinuousClock.Instant) -> Result<Data, SocketHTTPError> {
         var response = Data()
-        var buffer = [UInt8](repeating: 0, count: 64 * 1024)
+        var buffer = [UInt8](repeating: 0, count: Self.readChunkBytes)
         while true {
             guard ContinuousClock.now < deadline else {
                 return .failure(.timedOut)

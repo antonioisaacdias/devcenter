@@ -1,5 +1,7 @@
 import AppKit
+import DevCenterCore
 import Foundation
+import os
 
 /// Per-app language override, the same mechanism as System Settings › Language & Region › Apps.
 /// Takes effect after a relaunch.
@@ -9,6 +11,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     case portugueseBrazil = "pt-BR"
 
     private static let languagesKey = "AppleLanguages"
+    private static let logger = Logger(subsystem: Log.subsystem, category: "Language")
 
     var id: String { rawValue }
 
@@ -32,11 +35,18 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Opens a new copy and quits this one, but only once the new copy is running;
+    /// otherwise the app would simply disappear.
     static func relaunch() {
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.createsNewApplicationInstance = true
-        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, _ in
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, error in
+            let failure = error?.localizedDescription
             Task { @MainActor in
+                if let failure {
+                    logger.error("Relaunch failed: \(failure, privacy: .public)")
+                    return
+                }
                 NSApp.terminate(nil)
             }
         }

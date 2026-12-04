@@ -13,9 +13,8 @@ struct DevCenterApp: App {
     @AppStorage(SettingsKeys.alertMemoryPressureRule) private var alertMemoryPressureRule = AlertThresholds.defaultMemoryPressureRule
 
     init() {
-        let storedSeconds = UserDefaults.standard.object(forKey: SettingsKeys.pollingBaseSeconds) as? Int
-        let plan = PollingPlan(baseSeconds: storedSeconds ?? PollingPlan.defaultBaseSeconds)
-        let system = SystemMonitor(sampler: SystemSampler(), plan: plan)
+        let plan = StoredSettings.pollingPlan()
+        let system = SystemMonitor(sampler: SystemSampler(), plan: plan, alertThresholds: StoredSettings.alertThresholds())
         // Popover content does not exist until the first click, so live polling starts here.
         system.start()
         _systemMonitor = State(initialValue: system)
@@ -28,13 +27,16 @@ struct DevCenterApp: App {
                 .environment(systemMonitor)
                 .environment(containerMonitor)
         } label: {
-            MenuBarIcon(level: systemMonitor.alertLevel(for: alertThresholds))
+            MenuBarIcon(level: systemMonitor.alertLevel)
         }
         .menuBarExtraStyle(.window)
         .onChange(of: pollingBaseSeconds) { _, newSeconds in
             let plan = PollingPlan(baseSeconds: newSeconds)
             systemMonitor.setPollingPlan(plan)
             containerMonitor.setPollingPlan(plan)
+        }
+        .onChange(of: alertThresholds) { _, newThresholds in
+            systemMonitor.setAlertThresholds(newThresholds)
         }
 
         Settings {
@@ -47,7 +49,6 @@ struct DevCenterApp: App {
             cpuElevatedPercent: alertCPUElevatedPercent,
             cpuCriticalPercent: alertCPUCriticalPercent,
             windowSeconds: alertWindowSeconds,
-            baseIntervalSeconds: pollingBaseSeconds,
             memoryPressureRule: alertMemoryPressureRule
         )
     }

@@ -8,7 +8,7 @@ public struct ProcessUsage: Sendable, Equatable, Identifiable {
     public let cpuPercent: Double
     public let residentBytes: UInt64
 
-    public init(id: Int32, name: String, cpuPercent: Double, residentBytes: UInt64) {
+    init(id: Int32, name: String, cpuPercent: Double, residentBytes: UInt64) {
         self.id = id
         self.name = name
         self.cpuPercent = cpuPercent
@@ -21,12 +21,14 @@ public struct TopProcesses: Sendable, Equatable {
     public let byCPU: [ProcessUsage]
     public let byMemory: [ProcessUsage]
 
-    public init(byCPU: [ProcessUsage], byMemory: [ProcessUsage]) {
+    init(byCPU: [ProcessUsage], byMemory: [ProcessUsage]) {
         self.byCPU = byCPU
         self.byMemory = byMemory
     }
 
-    public static func top(from processes: [ProcessUsage], limit: Int) -> TopProcesses {
+    private static let bytesPerKibibyte: UInt64 = 1024
+
+    static func top(from processes: [ProcessUsage], limit: Int) -> TopProcesses {
         TopProcesses(
             byCPU: Array(processes.sorted { $0.cpuPercent > $1.cpuPercent }.prefix(limit)),
             byMemory: Array(processes.sorted { $0.residentBytes > $1.residentBytes }.prefix(limit))
@@ -35,7 +37,7 @@ public struct TopProcesses: Sendable, Equatable {
 
     /// Parses `ps -Axo pid=,pcpu=,rss=,comm=` output (run with `LC_ALL=C`). RSS is in KiB.
     /// Lines that do not parse are skipped.
-    public static func parse(psOutput: String) -> [ProcessUsage] {
+    static func parse(psOutput: String) -> [ProcessUsage] {
         psOutput.split(separator: "\n").compactMap(parseLine)
     }
 
@@ -49,7 +51,7 @@ public struct TopProcesses: Sendable, Equatable {
         }
         let command = String(fields[3])
         let name = URL(fileURLWithPath: command).lastPathComponent
-        return ProcessUsage(id: processID, name: name, cpuPercent: cpu, residentBytes: residentKiB * 1024)
+        return ProcessUsage(id: processID, name: name, cpuPercent: cpu, residentBytes: residentKiB * bytesPerKibibyte)
     }
 }
 

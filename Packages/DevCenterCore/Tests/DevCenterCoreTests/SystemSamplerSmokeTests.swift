@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import DevCenterCore
 
@@ -26,7 +27,6 @@ struct SystemSamplerSmokeTests {
             #expect(!network.interfaceName.isEmpty)
             #expect(network.rate != nil)
         }
-        print("smoke:", cpu.totalPercent, memory.usedPercent, memory.pressure as Any, metrics.network as Any)
     }
 
     @Test func systemInfoIsPlausible() async throws {
@@ -36,13 +36,15 @@ struct SystemSamplerSmokeTests {
         if let temperature = info.cpuTemperatureCelsius {
             #expect((10...120).contains(temperature))
         }
-        print("smoke:", disk, info.battery as Any, info.cpuTemperatureCelsius as Any)
+        let load = try #require(info.load)
+        #expect(load.oneMinute >= 0)
+        let bootDate = try #require(info.bootDate)
+        #expect(bootDate < Date())
     }
 
     @Test func topProcessesListsRootProcesses() async throws {
         let top = try #require(await SystemSampler().sampleTopProcesses())
         #expect(top.byCPU.count == ProcessSampler.rowLimit)
         #expect(top.byMemory.count == ProcessSampler.rowLimit)
-        print("smoke:", top.byMemory.map(\.name))
     }
 }

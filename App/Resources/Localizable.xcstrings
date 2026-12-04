@@ -22,16 +22,6 @@
         }
       }
     },
-    "%lld→%lld": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld→%lld"
-          }
-        }
-      }
-    },
     "App": {
       "localizations": {
         "pt-BR": {
@@ -58,6 +48,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Média da CPU em"
+          }
+        }
+      }
+    },
+    "Colima did not respond": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Colima não respondeu"
           }
         }
       }

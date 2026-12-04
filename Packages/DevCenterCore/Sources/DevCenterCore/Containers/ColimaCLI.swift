@@ -5,16 +5,18 @@ struct ColimaCLI: Sendable {
     static let candidatePaths = ["/opt/homebrew/bin/colima", "/usr/local/bin/colima"]
     private static let timeout: Duration = .seconds(5)
 
-    /// `nil` when Colima is not installed in a known location.
-    let executableURL: URL?
     let colimaHome: URL
     private let runner = ProcessRunner()
 
     init(environment: [String: String] = ProcessInfo.processInfo.environment) {
+        colimaHome = Self.homeDirectory(environment: environment)
+    }
+
+    /// Looked up on every call so installing Colima while the app runs is picked up.
+    private var executableURL: URL? {
         let fileManager = FileManager.default
         let foundPath = Self.candidatePaths.first { fileManager.isExecutableFile(atPath: $0) }
-        executableURL = foundPath.map { URL(fileURLWithPath: $0) }
-        colimaHome = Self.homeDirectory(environment: environment)
+        return foundPath.map { URL(fileURLWithPath: $0) }
     }
 
     func listProfiles() async throws(ContainerRuntimeError) -> [ColimaProfile] {
@@ -25,7 +27,7 @@ struct ColimaCLI: Sendable {
         do {
             output = try await runner.run(executableURL, arguments: ["list", "--json"], timeout: Self.timeout)
         } catch {
-            throw .colimaFailed(exitCode: -1)
+            throw Self.runtimeError(for: error)
         }
         guard output.exitCode == 0 else {
             throw .colimaFailed(exitCode: output.exitCode)
@@ -52,6 +54,15 @@ struct ColimaCLI: Sendable {
         return profiles
     }
 
+    private static func runtimeError(for error: ProcessRunnerError) -> ContainerRuntimeError {
+        switch error {
+        case .timedOut:
+            return .colimaTimedOut
+        case .launchFailed:
+            return .colimaNotInstalled
+        }
+    }
+
     private static func homeDirectory(environment: [String: String]) -> URL {
         if let customHome = environment["COLIMA_HOME"], !customHome.isEmpty {
             return URL(fileURLWithPath: customHome)
@@ -65,7 +76,6 @@ private struct ColimaProfilePayload: Decodable {
     let status: String
     let cpus: Int
     let memory: UInt64
-    let disk: UInt64
     let runtime: String
 
     func toProfile() -> ColimaProfile {
@@ -74,7 +84,6 @@ private struct ColimaProfilePayload: Decodable {
             isRunning: status == "Running",
             cpuCount: cpus,
             memoryBytes: memory,
-            diskBytes: disk,
             runtime: runtime
         )
     }

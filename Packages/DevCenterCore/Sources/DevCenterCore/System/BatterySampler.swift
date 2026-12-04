@@ -6,18 +6,12 @@ public struct BatteryStatus: Sendable, Equatable {
     /// Charge level, 0–100.
     public let percent: Double
     public let isCharging: Bool
-    /// `nil` while charging or while macOS is still estimating.
-    public let minutesRemaining: Int?
-
-    public init(percent: Double, isCharging: Bool, minutesRemaining: Int?) {
-        self.percent = percent
-        self.isCharging = isCharging
-        self.minutesRemaining = minutesRemaining
-    }
 }
 
 /// Reads the internal battery. Returns `nil` on Macs without one.
 struct BatterySampler {
+    private static let percentScale = 100.0
+
     func sample() -> BatteryStatus? {
         guard let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue() else {
             return nil
@@ -45,12 +39,9 @@ struct BatterySampler {
             return nil
         }
         let isCharging = description[kIOPSIsChargingKey] as? Bool ?? false
-        let timeToEmpty = description[kIOPSTimeToEmptyKey] as? Int ?? -1
-        let minutesRemaining: Int? = timeToEmpty > 0 ? timeToEmpty : nil
         return BatteryStatus(
-            percent: Double(current) / Double(maximum) * 100,
-            isCharging: isCharging,
-            minutesRemaining: minutesRemaining
+            percent: Double(current) / Double(maximum) * percentScale,
+            isCharging: isCharging
         )
     }
 }

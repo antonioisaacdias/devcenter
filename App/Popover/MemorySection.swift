@@ -83,19 +83,12 @@ private struct MemoryBreakdownBar: View {
                 ForEach(MemoryCategory.allCases, id: \.self) { category in
                     Rectangle()
                         .fill(category.color)
-                        .frame(width: proxy.size.width * share(of: category))
+                        .frame(width: proxy.size.width * usage.fraction(of: category.bytes(in: usage)))
                 }
             }
         }
         .frame(height: 10)
         .clipShape(RoundedRectangle(cornerRadius: 3))
-    }
-
-    private func share(of category: MemoryCategory) -> CGFloat {
-        guard usage.totalBytes > 0 else {
-            return 0
-        }
-        return CGFloat(category.bytes(in: usage)) / CGFloat(usage.totalBytes)
     }
 }
 
@@ -106,9 +99,7 @@ private struct MemoryLegend: View {
         HStack(spacing: 10) {
             ForEach(MemoryCategory.allCases, id: \.self) { category in
                 HStack(spacing: 3) {
-                    Circle()
-                        .fill(category.color)
-                        .frame(width: 6, height: 6)
+                    StatusDot(color: category.color)
                     Text(category.title)
                     Text(MetricFormat.bytes(category.bytes(in: usage)))
                         .monospacedDigit()

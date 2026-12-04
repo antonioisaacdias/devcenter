@@ -5,12 +5,15 @@ public struct PollingPlan: Sendable, Equatable {
 
     public let baseInterval: Duration
 
-    public init(baseInterval: Duration) {
+    init(baseInterval: Duration) {
         self.baseInterval = baseInterval
     }
 
+    /// Values outside `allowedBaseSeconds` (for example a hand-edited preference of 0,
+    /// which would spin the main actor) fall back to the default.
     public init(baseSeconds: Int) {
-        self.init(baseInterval: .seconds(baseSeconds))
+        let seconds = Self.allowedBaseSeconds.contains(baseSeconds) ? baseSeconds : Self.defaultBaseSeconds
+        self.init(baseInterval: .seconds(seconds))
     }
 
     public var liveMetrics: Duration { baseInterval }
@@ -20,13 +23,16 @@ public struct PollingPlan: Sendable, Equatable {
     public var systemInfo: Duration { baseInterval * 10 }
 }
 
-/// Runs `operation`, sleeps `interval`, and repeats until the task is cancelled.
-/// It never overlaps itself because it waits for `operation` before sleeping.
+/// Runs `operation`, sleeps `interval`, and repeats until the task is cancelled or
+/// `operation` returns `false` (its owner is gone). It never overlaps itself because it
+/// waits for `operation` before sleeping.
 @MainActor
-func repeatingTask(every interval: Duration, operation: @escaping @MainActor () async -> Void) -> Task<Void, Never> {
+func repeatingTask(every interval: Duration, operation: @escaping @MainActor () async -> Bool) -> Task<Void, Never> {
     Task { @MainActor in
         while !Task.isCancelled {
-            await operation()
+            guard await operation() else {
+                return
+            }
             // Tolerance lets macOS coalesce wake-ups, which saves energy.
             try? await Task.sleep(for: interval, tolerance: interval / 10)
         }

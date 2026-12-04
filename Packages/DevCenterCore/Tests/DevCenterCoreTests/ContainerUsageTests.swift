@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import DevCenterCore
 
@@ -28,12 +29,7 @@ struct ContainerUsageTests {
     }
 
     @Test func memoryExcludesInactivePageCache() {
-        let stats = ContainerStats(
-            cpu: counters(container: 0, system: 0),
-            memoryUsageBytes: 1_000,
-            inactiveFileBytes: 300,
-            memoryLimitBytes: 4_000
-        )
+        let stats = ContainerStats(cpu: counters(container: 0, system: 0), memoryUsageBytes: 1_000, inactiveFileBytes: 300)
         #expect(ContainerUsage.memoryUsed(stats) == 700)
     }
 
@@ -41,5 +37,14 @@ struct ContainerUsageTests {
         #expect(ContainerAction.available(for: .running) == [.stop, .restart])
         #expect(ContainerAction.available(for: .exited) == [.start])
         #expect(ContainerAction.available(for: .paused).isEmpty)
+    }
+
+    @Test func onlyPublishedTCPPortsOpenInTheBrowser() {
+        let tcp = ContainerPort(privatePort: 80, publicPort: 8080, protocolName: "tcp")
+        let udp = ContainerPort(privatePort: 53, publicPort: 5353, protocolName: "udp")
+        let unpublished = ContainerPort(privatePort: 33060, publicPort: nil, protocolName: "tcp")
+        #expect(tcp.localURL == URL(string: "http://localhost:8080"))
+        #expect(udp.localURL == nil)
+        #expect(unpublished.localURL == nil)
     }
 }

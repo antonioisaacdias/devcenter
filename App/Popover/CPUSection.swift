@@ -8,7 +8,7 @@ struct CPUSection: View {
     var body: some View {
         SectionCard {
             SectionHeader(title: "CPU", value: MetricFormat.percent(usage?.totalPercent))
-            HistoryChart(series: [HistorySeries(id: "cpu", values: history, color: .blue)], upperBound: 100)
+            HistoryChart(series: [HistorySeries(id: "cpu", values: history, color: .blue)], upperBound: HistoryChart.percentUpperBound)
             if let perCore = usage?.perCorePercent, !perCore.isEmpty {
                 CoreBars(percents: perCore)
             }
@@ -19,6 +19,7 @@ struct CPUSection: View {
 /// One thin vertical bar per core, filled to its usage.
 private struct CoreBars: View {
     private static let height: CGFloat = 18
+    private static let percentScale = 100.0
 
     let percents: [Double]
 
@@ -30,7 +31,7 @@ private struct CoreBars: View {
                         .fill(.quaternary)
                     RoundedRectangle(cornerRadius: 2)
                         .fill(.blue.gradient)
-                        .frame(height: Self.height * min(max(percent, 0), 100) / 100)
+                        .frame(height: Self.height * min(max(percent, 0), Self.percentScale) / Self.percentScale)
                 }
                 .frame(height: Self.height)
             }
