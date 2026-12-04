@@ -28,6 +28,10 @@ public struct ColimaDockerRuntime: ContainerRuntime {
         try await dockerClient(for: profile).perform(action, containerID: container.id)
     }
 
+    public func perform(_ action: ProfileAction, on profile: ColimaProfile) async throws(ContainerRuntimeError) {
+        try await colima.perform(action, on: profile)
+    }
+
     private func dockerClient(for profile: ColimaProfile) -> DockerClient {
         DockerClient(socketPath: colima.dockerSocketPath(for: profile))
     }

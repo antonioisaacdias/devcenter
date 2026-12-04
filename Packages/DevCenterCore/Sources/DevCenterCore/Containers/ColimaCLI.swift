@@ -4,6 +4,9 @@ import Foundation
 struct ColimaCLI: Sendable {
     static let candidatePaths = ["/opt/homebrew/bin/colima", "/usr/local/bin/colima"]
     private static let timeout: Duration = .seconds(5)
+    /// Booting the VM can take minutes on a cold start (image check, VM boot, Docker start).
+    private static let startTimeout: Duration = .seconds(300)
+    private static let stopTimeout: Duration = .seconds(120)
 
     let colimaHome: URL
     private let runner = ProcessRunner()
@@ -33,6 +36,41 @@ struct ColimaCLI: Sendable {
             throw .colimaFailed(exitCode: output.exitCode)
         }
         return try Self.parseProfiles(String(decoding: output.standardOutput, as: UTF8.self))
+    }
+
+    /// `colima start` leaves a daemon (limactl) running that inherits stdout, so the output
+    /// is discarded: reading it would wait for the daemon instead of for colima.
+    func perform(_ action: ProfileAction, on profile: ColimaProfile) async throws(ContainerRuntimeError) {
+        guard let executableURL else {
+            throw .colimaNotInstalled
+        }
+        let output: ProcessOutput
+        do {
+            output = try await runner.run(
+                executableURL,
+                arguments: Self.arguments(for: action, on: profile),
+                timeout: Self.timeout(for: action),
+                capturesOutput: false
+            )
+        } catch {
+            throw Self.runtimeError(for: error)
+        }
+        guard output.exitCode == 0 else {
+            throw .colimaFailed(exitCode: output.exitCode)
+        }
+    }
+
+    static func arguments(for action: ProfileAction, on profile: ColimaProfile) -> [String] {
+        [action.rawValue, "--profile", profile.name]
+    }
+
+    private static func timeout(for action: ProfileAction) -> Duration {
+        switch action {
+        case .start:
+            return startTimeout
+        case .stop:
+            return stopTimeout
+        }
     }
 
     func dockerSocketPath(for profile: ColimaProfile) -> String {

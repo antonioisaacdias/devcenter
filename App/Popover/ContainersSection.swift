@@ -35,7 +35,12 @@ struct ContainersSection: View {
 
     private func profileView(_ group: ProfileContainers) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            ProfileHeader(profile: group.profile)
+            ProfileHeader(
+                profile: group.profile,
+                actionState: monitor.profileActionStates[group.profile.id]
+            ) { action in
+                monitor.perform(action, on: group.profile)
+            }
             if let error = group.refreshError {
                 StatusMessage(text: error.localizedText)
             }

@@ -29,4 +29,14 @@ struct ProcessRunnerTests {
                 URL(fileURLWithPath: "/nonexistent/tool"), arguments: [], timeout: .seconds(1))
         }
     }
+
+    @Test func discardedOutputDoesNotWaitForBackgroundChildren() async throws {
+        // Like `colima start`: the tool exits but leaves a child holding stdout.
+        let clock = ContinuousClock()
+        let start = clock.now
+        let output = try await ProcessRunner().run(
+            shell, arguments: ["-c", "sleep 5 & exit 0"], timeout: .seconds(4), capturesOutput: false)
+        #expect(output.exitCode == 0)
+        #expect(clock.now - start < .seconds(2))
+    }
 }

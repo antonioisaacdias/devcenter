@@ -37,8 +37,17 @@ struct ContainerUsageTests {
 
     @Test func availableActionsFollowState() {
         #expect(ContainerAction.available(for: .running) == [.stop, .restart])
-        #expect(ContainerAction.available(for: .exited) == [.start])
+        #expect(ContainerAction.available(for: .exited) == [.start, .remove])
         #expect(ContainerAction.available(for: .paused).isEmpty)
+    }
+
+    @Test func onlyDestructiveActionsNeedConfirmation() {
+        #expect(ContainerAction.remove.needsConfirmation)
+        #expect(!ContainerAction.stop.needsConfirmation)
+        #expect(ProfileAction.stop.needsConfirmation)
+        #expect(!ProfileAction.start.needsConfirmation)
+        #expect(ProfileAction.available(isRunning: true) == .stop)
+        #expect(ProfileAction.available(isRunning: false) == .start)
     }
 
     @Test func onlyPublishedTCPPortsOpenInTheBrowser() {

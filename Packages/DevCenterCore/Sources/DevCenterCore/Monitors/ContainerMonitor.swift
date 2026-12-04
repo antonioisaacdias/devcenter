@@ -24,8 +24,9 @@ public enum ContainersState: Sendable, Equatable {
     case loaded([ProfileContainers])
 }
 
-public enum ContainerActionState: Sendable, Equatable {
-    case running(ContainerAction)
+/// Progress of a user action on a container or a profile.
+public enum ActionState<Action: Sendable & Equatable>: Sendable, Equatable {
+    case running(Action)
     case failed(ContainerRuntimeError)
 }
 
@@ -35,7 +36,8 @@ public enum ContainerActionState: Sendable, Equatable {
 public final class ContainerMonitor {
     public private(set) var state: ContainersState = .loading
     public private(set) var usageByContainerID: [Container.ID: ContainerUsage] = [:]
-    public private(set) var actionStates: [Container.ID: ContainerActionState] = [:]
+    public private(set) var actionStates: [Container.ID: ActionState<ContainerAction>] = [:]
+    public private(set) var profileActionStates: [ColimaProfile.ID: ActionState<ProfileAction>] = [:]
 
     private let runtime: any ContainerRuntime
     @ObservationIgnored private var plan: PollingPlan
@@ -76,6 +78,13 @@ public final class ContainerMonitor {
         }
     }
 
+    /// Starts or stops a Colima VM in the background; progress appears in `profileActionStates`.
+    public func perform(_ action: ProfileAction, on profile: ColimaProfile) {
+        Task {
+            await performAndRefresh(action, on: profile)
+        }
+    }
+
     /// Whether the list and stats loops are running. Exposed for tests.
     var hasPollingTasks: Bool {
         listTask != nil && statsTask != nil
@@ -91,6 +100,20 @@ public final class ContainerMonitor {
                 "\(action.rawValue, privacy: .public) \(container.name, privacy: .public) failed: \(String(describing: error), privacy: .public)"
             )
             actionStates[container.id] = .failed(error)
+        }
+        await refreshContainers()
+    }
+
+    func performAndRefresh(_ action: ProfileAction, on profile: ColimaProfile) async {
+        profileActionStates[profile.id] = .running(action)
+        do {
+            try await runtime.perform(action, on: profile)
+            profileActionStates[profile.id] = nil
+        } catch {
+            Log.containers.error(
+                "\(action.rawValue, privacy: .public) profile \(profile.name, privacy: .public) failed: \(String(describing: error), privacy: .public)"
+            )
+            profileActionStates[profile.id] = .failed(error)
         }
         await refreshContainers()
     }

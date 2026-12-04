@@ -52,6 +52,16 @@
         }
       }
     },
+    "Cancel": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        }
+      }
+    },
     "Colima did not respond": {
       "localizations": {
         "pt-BR": {
@@ -362,6 +372,26 @@
         }
       }
     },
+    "Remove": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remover"
+          }
+        }
+      }
+    },
+    "Remove %@?": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remover %@?"
+          }
+        }
+      }
+    },
     "Restart": {
       "localizations": {
         "pt-BR": {
@@ -412,6 +442,26 @@
         }
       }
     },
+    "Start Colima": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar Colima"
+          }
+        }
+      }
+    },
+    "Starting…": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciando…"
+          }
+        }
+      }
+    },
     "Stop": {
       "localizations": {
         "pt-BR": {
@@ -422,12 +472,42 @@
         }
       }
     },
+    "Stop %@? Its containers stop too.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parar %@? Os containers dele também param."
+          }
+        }
+      }
+    },
+    "Stop Colima": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parar Colima"
+          }
+        }
+      }
+    },
     "Stopped": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Parado"
+          }
+        }
+      }
+    },
+    "Stopping…": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parando…"
           }
         }
       }

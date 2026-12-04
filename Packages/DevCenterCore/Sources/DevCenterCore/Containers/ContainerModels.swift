@@ -31,6 +31,9 @@ public enum ContainerAction: String, Sendable, Hashable, CaseIterable {
     case start
     case stop
     case restart
+    /// Deletes a container that is not running. Running ones must be stopped first,
+    /// so a click can never kill a live container and its data in one step.
+    case remove
 
     /// Actions that make sense for a container in `state`.
     public static func available(for state: ContainerState) -> [ContainerAction] {
@@ -38,10 +41,30 @@ public enum ContainerAction: String, Sendable, Hashable, CaseIterable {
         case .running, .restarting:
             return [.stop, .restart]
         case .created, .exited, .dead:
-            return [.start]
+            return [.start, .remove]
         case .paused, .removing, .unknown:
             return []
         }
+    }
+
+    /// Destructive actions the UI must confirm before running.
+    public var needsConfirmation: Bool {
+        self == .remove
+    }
+}
+
+/// Starts or stops a whole Colima virtual machine.
+public enum ProfileAction: String, Sendable, Hashable {
+    case start
+    case stop
+
+    public static func available(isRunning: Bool) -> ProfileAction {
+        isRunning ? .stop : .start
+    }
+
+    /// Stopping the VM stops every container in it, so the UI confirms it first.
+    public var needsConfirmation: Bool {
+        self == .stop
     }
 }
 

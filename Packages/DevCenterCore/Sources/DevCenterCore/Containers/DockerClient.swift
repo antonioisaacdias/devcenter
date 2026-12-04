@@ -26,9 +26,15 @@ struct DockerClient: Sendable {
     }
 
     /// 204 means done; 304 means the container was already in that state, also fine.
+    /// Remove is sent without `force`, so Docker refuses (409) to delete a running container.
     func perform(_ action: ContainerAction, containerID: String) async throws(ContainerRuntimeError) {
-        let path = "/containers/\(containerID)/\(action.rawValue)"
-        _ = try await send("POST", path, timeout: Self.actionTimeout, acceptedStatusCodes: [304])
+        switch action {
+        case .remove:
+            _ = try await send("DELETE", "/containers/\(containerID)", timeout: Self.actionTimeout)
+        case .start, .stop, .restart:
+            let path = "/containers/\(containerID)/\(action.rawValue)"
+            _ = try await send("POST", path, timeout: Self.actionTimeout, acceptedStatusCodes: [304])
+        }
     }
 
     private func send(

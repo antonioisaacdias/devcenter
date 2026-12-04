@@ -19,4 +19,5 @@ public protocol ContainerRuntime: Sendable {
         -> ContainerStats
     func perform(_ action: ContainerAction, on container: Container, in profile: ColimaProfile)
         async throws(ContainerRuntimeError)
+    func perform(_ action: ProfileAction, on profile: ColimaProfile) async throws(ContainerRuntimeError)
 }

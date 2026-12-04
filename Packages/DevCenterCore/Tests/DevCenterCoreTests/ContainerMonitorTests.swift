@@ -136,6 +136,20 @@ struct ContainerMonitorTests {
         #expect(await runtime.performedActions == [.stop, .stop])
     }
 
+    @Test func profileActionFailureIsReportedPerProfile() async {
+        let runtime = await loadedRuntime()
+        await runtime.setActionResult(.failure(.colimaFailed(exitCode: 1)))
+        let monitor = makeMonitor(runtime)
+
+        await monitor.performAndRefresh(.stop, on: profile)
+        #expect(monitor.profileActionStates["default"] == .failed(.colimaFailed(exitCode: 1)))
+
+        await runtime.setActionResult(.success(()))
+        await monitor.performAndRefresh(.stop, on: profile)
+        #expect(monitor.profileActionStates["default"] == nil)
+        #expect(await runtime.performedProfileActions == [.stop, .stop])
+    }
+
     @Test func pollingTasksSurvivePlanChange() async {
         let monitor = makeMonitor(FakeContainerRuntime())
         monitor.setPolling(true)

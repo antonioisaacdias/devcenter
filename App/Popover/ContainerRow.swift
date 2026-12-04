@@ -6,10 +6,13 @@ struct ContainerRow: View {
 
     let container: Container
     let usage: ContainerUsage?
-    let actionState: ContainerActionState?
+    let actionState: ActionState<ContainerAction>?
     /// The list could not be refreshed; this row shows the last known data.
     let isStale: Bool
     let onAction: (ContainerAction) -> Void
+
+    /// Destructive action waiting for the user's confirmation.
+    @State private var pendingAction: ContainerAction?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -36,6 +39,19 @@ struct ContainerRow: View {
                 }
                 actionButtons
             }
+            if let pendingAction {
+                ConfirmationBar(
+                    message: "Remove \(container.name)?",
+                    confirmTitle: pendingAction.title,
+                    onConfirm: {
+                        self.pendingAction = nil
+                        onAction(pendingAction)
+                    },
+                    onCancel: {
+                        self.pendingAction = nil
+                    }
+                )
+            }
             if case .failed(let error) = actionState {
                 Text(error.localizedText)
                     .font(.caption)
@@ -53,7 +69,7 @@ struct ContainerRow: View {
         } else {
             ForEach(ContainerAction.available(for: container.state), id: \.self) { action in
                 Button {
-                    onAction(action)
+                    request(action)
                 } label: {
                     Image(systemName: action.symbolName)
                 }
@@ -61,6 +77,14 @@ struct ContainerRow: View {
                 .help(action.title)
             }
         }
+    }
+
+    private func request(_ action: ContainerAction) {
+        if action.needsConfirmation {
+            pendingAction = action
+            return
+        }
+        onAction(action)
     }
 
     private var usageText: String {
@@ -117,6 +141,8 @@ extension ContainerAction {
             return "stop.fill"
         case .restart:
             return "arrow.clockwise"
+        case .remove:
+            return "trash"
         }
     }
 
@@ -128,6 +154,8 @@ extension ContainerAction {
             return "Stop"
         case .restart:
             return "Restart"
+        case .remove:
+            return "Remove"
         }
     }
 }

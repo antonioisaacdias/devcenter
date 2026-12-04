@@ -10,7 +10,8 @@ Click the owl to see:
 - **Top processes**: the five heaviest by CPU or by memory, including system processes.
 - **System**: disk, CPU temperature (Apple Silicon), load average, uptime and battery.
 - **Containers**: every Docker container of each running Colima profile, with CPU, memory,
-  published ports (click to open `localhost:<port>`) and start / stop / restart.
+  published ports (click to open `localhost:<port>`), start / stop / restart and remove (stopped
+  containers only, after confirming). Each Colima profile can be started and stopped from its header.
 
 The owl turns orange or red when the CPU stays busy or memory pressure rises. The limits are in
 **Settings… › Menu bar icon**.

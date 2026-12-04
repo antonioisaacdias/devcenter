@@ -20,28 +20,38 @@ struct ProcessRunner: Sendable {
     /// Time between SIGTERM and SIGKILL for a process that ran past its deadline.
     private static let killGracePeriod: Duration = .seconds(2)
 
+    /// - Parameter capturesOutput: `false` discards stdout, for tools that leave background
+    ///   daemons holding the pipe open; `standardOutput` is then empty.
     func run(
         _ executableURL: URL,
         arguments: [String],
-        timeout: Duration
+        timeout: Duration,
+        capturesOutput: Bool = true
     ) async throws(ProcessRunnerError) -> ProcessOutput {
         let result = await withCheckedContinuation { continuation in
             let run = ProcessRun(continuation: continuation)
             DispatchQueue.global(qos: .utility).async {
-                Self.runBlocking(executableURL, arguments: arguments, timeout: timeout, run: run)
+                Self.runBlocking(
+                    executableURL, arguments: arguments, timeout: timeout, capturesOutput: capturesOutput, run: run)
             }
         }
         return try result.get()
     }
 
-    private static func runBlocking(_ executableURL: URL, arguments: [String], timeout: Duration, run: ProcessRun) {
+    private static func runBlocking(
+        _ executableURL: URL,
+        arguments: [String],
+        timeout: Duration,
+        capturesOutput: Bool,
+        run: ProcessRun
+    ) {
         let process = Process()
         process.executableURL = executableURL
         process.arguments = arguments
         // LC_ALL=C keeps number formats stable ("0.5", never "0,5").
         process.environment = ["PATH": searchPath, "LC_ALL": "C", "HOME": NSHomeDirectory()]
         let outputPipe = Pipe()
-        process.standardOutput = outputPipe
+        process.standardOutput = capturesOutput ? outputPipe : FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice
 
         do {
@@ -69,7 +79,10 @@ struct ProcessRunner: Sendable {
         // A grandchild that inherited the pipe (colima starts limactl) can keep this read
         // blocked after a timeout. The caller has already been resumed by then, so only this
         // utility thread waits.
-        let output = outputPipe.fileHandleForReading.readDataToEndOfFile()
+        var output = Data()
+        if capturesOutput {
+            output = outputPipe.fileHandleForReading.readDataToEndOfFile()
+        }
         process.waitUntilExit()
         run.markExited()
         run.finish(.success(ProcessOutput(exitCode: process.terminationStatus, standardOutput: output)))
