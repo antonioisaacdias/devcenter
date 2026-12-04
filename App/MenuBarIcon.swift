@@ -22,7 +22,8 @@ private enum MenuBarImages {
     private static let fallbackSymbolName = "gauge.with.dots.needle.33percent"
 
     private static let template: NSImage = {
-        let owl = NSImage(named: imageName)
+        let owl =
+            NSImage(named: imageName)
             ?? NSImage(systemSymbolName: fallbackSymbolName, accessibilityDescription: "DevCenter")
             ?? NSImage()
         owl.isTemplate = true

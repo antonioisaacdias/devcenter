@@ -7,25 +7,12 @@ public struct ProcessUsage: Sendable, Equatable, Identifiable {
     /// `ps` CPU usage, 0–100 per core (a multi-threaded process can exceed 100).
     public let cpuPercent: Double
     public let residentBytes: UInt64
-
-    init(id: Int32, name: String, cpuPercent: Double, residentBytes: UInt64) {
-        self.id = id
-        self.name = name
-        self.cpuPercent = cpuPercent
-        self.residentBytes = residentBytes
-    }
 }
 
 /// The heaviest processes by CPU and by memory.
 public struct TopProcesses: Sendable, Equatable {
     public let byCPU: [ProcessUsage]
     public let byMemory: [ProcessUsage]
-
-    init(byCPU: [ProcessUsage], byMemory: [ProcessUsage]) {
-        self.byCPU = byCPU
-        self.byMemory = byMemory
-    }
-
     private static let bytesPerKibibyte: UInt64 = 1024
 
     static func top(from processes: [ProcessUsage], limit: Int) -> TopProcesses {

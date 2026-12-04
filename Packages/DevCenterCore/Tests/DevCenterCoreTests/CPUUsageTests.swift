@@ -1,4 +1,5 @@
 import Testing
+
 @testable import DevCenterCore
 
 struct CPUUsageTests {
@@ -11,10 +12,11 @@ struct CPUUsageTests {
     }
 
     @Test func halfBusyCoreIsFiftyPercent() throws {
-        let usage = try #require(CPUUsage.usage(
-            from: [ticks(user: 100, idle: 100)],
-            to: [ticks(user: 150, idle: 150)]
-        ))
+        let usage = try #require(
+            CPUUsage.usage(
+                from: [ticks(user: 100, idle: 100)],
+                to: [ticks(user: 150, idle: 150)]
+            ))
         #expect(usage.totalPercent == 50)
         #expect(usage.perCorePercent == [50])
     }
@@ -31,19 +33,21 @@ struct CPUUsageTests {
     }
 
     @Test func totalWeighsEveryCore() throws {
-        let usage = try #require(CPUUsage.usage(
-            from: [ticks(user: 0, idle: 0), ticks(user: 0, idle: 0)],
-            to: [ticks(user: 100, idle: 0), ticks(user: 0, idle: 100)]
-        ))
+        let usage = try #require(
+            CPUUsage.usage(
+                from: [ticks(user: 0, idle: 0), ticks(user: 0, idle: 0)],
+                to: [ticks(user: 100, idle: 0), ticks(user: 0, idle: 100)]
+            ))
         #expect(usage.perCorePercent == [100, 0])
         #expect(usage.totalPercent == 50)
     }
 
     @Test func wrappedCounterStillGivesPositiveDelta() throws {
-        let usage = try #require(CPUUsage.usage(
-            from: [ticks(user: UInt32.max - 9, idle: 0)],
-            to: [ticks(user: 10, idle: 20)]
-        ))
+        let usage = try #require(
+            CPUUsage.usage(
+                from: [ticks(user: UInt32.max - 9, idle: 0)],
+                to: [ticks(user: 10, idle: 20)]
+            ))
         #expect(usage.totalPercent == 50)
     }
 

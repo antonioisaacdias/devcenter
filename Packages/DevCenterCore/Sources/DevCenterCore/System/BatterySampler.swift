@@ -20,7 +20,8 @@ struct BatterySampler {
             return nil
         }
         for source in sources {
-            guard let description = IOPSGetPowerSourceDescription(info, source)?.takeUnretainedValue() as? [String: Any] else {
+            guard let description = IOPSGetPowerSourceDescription(info, source)?.takeUnretainedValue() as? [String: Any]
+            else {
                 continue
             }
             guard description[kIOPSTypeKey] as? String == kIOPSInternalBatteryType else {
@@ -33,8 +34,8 @@ struct BatterySampler {
 
     private static func status(from description: [String: Any]) -> BatteryStatus? {
         guard let current = description[kIOPSCurrentCapacityKey] as? Int,
-              let maximum = description[kIOPSMaxCapacityKey] as? Int,
-              maximum > 0
+            let maximum = description[kIOPSMaxCapacityKey] as? Int,
+            maximum > 0
         else {
             return nil
         }

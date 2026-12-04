@@ -94,7 +94,9 @@ struct UnixSocketHTTPClient: Sendable {
         return nil
     }
 
-    private static func readToEnd(from descriptor: Int32, deadline: ContinuousClock.Instant) -> Result<Data, SocketHTTPError> {
+    private static func readToEnd(from descriptor: Int32, deadline: ContinuousClock.Instant) -> Result<
+        Data, SocketHTTPError
+    > {
         var response = Data()
         var buffer = [UInt8](repeating: 0, count: Self.readChunkBytes)
         while true {

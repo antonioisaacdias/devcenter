@@ -12,10 +12,14 @@ enum StoredSettings {
     static func alertThresholds(in defaults: UserDefaults = .standard) -> AlertThresholds {
         let ruleName = defaults.string(forKey: SettingsKeys.alertMemoryPressureRule)
         return AlertThresholds(
-            cpuElevatedPercent: integer(SettingsKeys.alertCPUElevatedPercent, in: defaults) ?? AlertThresholds.defaultCPUElevatedPercent,
-            cpuCriticalPercent: integer(SettingsKeys.alertCPUCriticalPercent, in: defaults) ?? AlertThresholds.defaultCPUCriticalPercent,
-            windowSeconds: integer(SettingsKeys.alertWindowSeconds, in: defaults) ?? AlertThresholds.defaultWindowSeconds,
-            memoryPressureRule: ruleName.flatMap(MemoryPressureRule.init(rawValue:)) ?? AlertThresholds.defaultMemoryPressureRule
+            cpuElevatedPercent: integer(SettingsKeys.alertCPUElevatedPercent, in: defaults)
+                ?? AlertThresholds.defaultCPUElevatedPercent,
+            cpuCriticalPercent: integer(SettingsKeys.alertCPUCriticalPercent, in: defaults)
+                ?? AlertThresholds.defaultCPUCriticalPercent,
+            windowSeconds: integer(SettingsKeys.alertWindowSeconds, in: defaults)
+                ?? AlertThresholds.defaultWindowSeconds,
+            memoryPressureRule: ruleName.flatMap(MemoryPressureRule.init(rawValue:))
+                ?? AlertThresholds.defaultMemoryPressureRule
         )
     }
 

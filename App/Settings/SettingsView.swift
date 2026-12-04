@@ -6,10 +6,13 @@ struct SettingsView: View {
     private static let cpuPercentFloor = 50
 
     @AppStorage(SettingsKeys.pollingBaseSeconds) private var pollingBaseSeconds = PollingPlan.defaultBaseSeconds
-    @AppStorage(SettingsKeys.alertCPUElevatedPercent) private var alertCPUElevatedPercent = AlertThresholds.defaultCPUElevatedPercent
-    @AppStorage(SettingsKeys.alertCPUCriticalPercent) private var alertCPUCriticalPercent = AlertThresholds.defaultCPUCriticalPercent
+    @AppStorage(SettingsKeys.alertCPUElevatedPercent) private var alertCPUElevatedPercent = AlertThresholds
+        .defaultCPUElevatedPercent
+    @AppStorage(SettingsKeys.alertCPUCriticalPercent) private var alertCPUCriticalPercent = AlertThresholds
+        .defaultCPUCriticalPercent
     @AppStorage(SettingsKeys.alertWindowSeconds) private var alertWindowSeconds = AlertThresholds.defaultWindowSeconds
-    @AppStorage(SettingsKeys.alertMemoryPressureRule) private var alertMemoryPressureRule = AlertThresholds.defaultMemoryPressureRule
+    @AppStorage(SettingsKeys.alertMemoryPressureRule) private var alertMemoryPressureRule = AlertThresholds
+        .defaultMemoryPressureRule
     @State private var isLaunchAtLoginEnabled = LaunchAtLogin.isEnabled
     @State private var language = AppLanguage.current
     @State private var needsRelaunch = false
@@ -30,7 +33,8 @@ struct SettingsView: View {
 
             Section {
                 Stepper(value: $alertCPUElevatedPercent, in: elevatedRange, step: Self.cpuPercentStep) {
-                    LabeledContent("Orange when CPU reaches", value: MetricFormat.percent(Double(alertCPUElevatedPercent)))
+                    LabeledContent(
+                        "Orange when CPU reaches", value: MetricFormat.percent(Double(alertCPUElevatedPercent)))
                 }
                 Stepper(value: $alertCPUCriticalPercent, in: criticalRange, step: Self.cpuPercentStep) {
                     LabeledContent("Red when CPU reaches", value: MetricFormat.percent(Double(alertCPUCriticalPercent)))
@@ -48,8 +52,10 @@ struct SettingsView: View {
             } header: {
                 Text("Menu bar icon")
             } footer: {
-                Text("The owl turns orange or red when the CPU average stays above these limits, or when memory pressure rises.")
-                    .foregroundStyle(.secondary)
+                Text(
+                    "The owl turns orange or red when the CPU average stays above these limits, or when memory pressure rises."
+                )
+                .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
@@ -104,8 +110,8 @@ struct SettingsView: View {
     }
 }
 
-private extension MemoryPressureRule {
-    var title: LocalizedStringKey {
+extension MemoryPressureRule {
+    fileprivate var title: LocalizedStringKey {
         switch self {
         case .ignore:
             return "Ignore"

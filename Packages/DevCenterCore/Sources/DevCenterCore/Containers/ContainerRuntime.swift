@@ -15,6 +15,8 @@ public enum ContainerRuntimeError: Error, Sendable, Equatable {
 public protocol ContainerRuntime: Sendable {
     func listProfiles() async throws(ContainerRuntimeError) -> [ColimaProfile]
     func listContainers(in profile: ColimaProfile) async throws(ContainerRuntimeError) -> [Container]
-    func stats(for container: Container, in profile: ColimaProfile) async throws(ContainerRuntimeError) -> ContainerStats
-    func perform(_ action: ContainerAction, on container: Container, in profile: ColimaProfile) async throws(ContainerRuntimeError)
+    func stats(for container: Container, in profile: ColimaProfile) async throws(ContainerRuntimeError)
+        -> ContainerStats
+    func perform(_ action: ContainerAction, on container: Container, in profile: ColimaProfile)
+        async throws(ContainerRuntimeError)
 }

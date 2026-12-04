@@ -1,12 +1,14 @@
 import Foundation
 import Testing
+
 @testable import DevCenterCore
 
 struct ProcessRunnerTests {
     private let shell = URL(fileURLWithPath: "/bin/sh")
 
     @Test func returnsOutputAndExitCode() async throws {
-        let output = try await ProcessRunner().run(shell, arguments: ["-c", "echo hello; exit 3"], timeout: .seconds(5))
+        let output = try await ProcessRunner().run(
+            shell, arguments: ["-c", "echo hello; exit 3"], timeout: .seconds(5))
         #expect(output.exitCode == 3)
         #expect(String(decoding: output.standardOutput, as: UTF8.self) == "hello\n")
     }
@@ -23,7 +25,8 @@ struct ProcessRunnerTests {
 
     @Test func missingExecutableFailsToLaunch() async {
         await #expect(throws: ProcessRunnerError.launchFailed) {
-            try await ProcessRunner().run(URL(fileURLWithPath: "/nonexistent/tool"), arguments: [], timeout: .seconds(1))
+            try await ProcessRunner().run(
+                URL(fileURLWithPath: "/nonexistent/tool"), arguments: [], timeout: .seconds(1))
         }
     }
 }

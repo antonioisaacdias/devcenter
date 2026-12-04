@@ -87,7 +87,9 @@ public final class ContainerMonitor {
             try await runtime.perform(action, on: container, in: profile)
             actionStates[container.id] = nil
         } catch {
-            Log.containers.error("\(action.rawValue, privacy: .public) \(container.name, privacy: .public) failed: \(String(describing: error), privacy: .public)")
+            Log.containers.error(
+                "\(action.rawValue, privacy: .public) \(container.name, privacy: .public) failed: \(String(describing: error), privacy: .public)"
+            )
             actionStates[container.id] = .failed(error)
         }
         await refreshContainers()
@@ -145,7 +147,9 @@ public final class ContainerMonitor {
             let containers = try await runtime.listContainers(in: profile)
             return ProfileContainers(profile: profile, containers: containers, refreshError: nil)
         } catch {
-            Log.containers.debug("Listing containers of \(profile.name, privacy: .public) failed: \(String(describing: error), privacy: .public)")
+            Log.containers.debug(
+                "Listing containers of \(profile.name, privacy: .public) failed: \(String(describing: error), privacy: .public)"
+            )
             let lastKnown = lastKnownContainers(of: profile)
             return ProfileContainers(profile: profile, containers: lastKnown, refreshError: error)
         }
@@ -166,7 +170,8 @@ public final class ContainerMonitor {
             state = .unavailable(error)
             return
         }
-        state = .loaded(groups.map { ProfileContainers(profile: $0.profile, containers: $0.containers, refreshError: error) })
+        state = .loaded(
+            groups.map { ProfileContainers(profile: $0.profile, containers: $0.containers, refreshError: error) })
     }
 
     private func lastKnownContainers(of profile: ColimaProfile) -> [Container] {

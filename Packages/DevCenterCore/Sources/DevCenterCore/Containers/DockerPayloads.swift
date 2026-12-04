@@ -47,7 +47,8 @@ struct ContainerSummaryPayload: Decodable {
         var seen = Set<ContainerPort>()
         var result: [ContainerPort] = []
         for port in ports {
-            let mapped = ContainerPort(privatePort: port.privatePort, publicPort: port.publicPort, protocolName: port.type)
+            let mapped = ContainerPort(
+                privatePort: port.privatePort, publicPort: port.publicPort, protocolName: port.type)
             if seen.insert(mapped).inserted {
                 result.append(mapped)
             }

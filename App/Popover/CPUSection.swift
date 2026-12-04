@@ -8,7 +8,9 @@ struct CPUSection: View {
     var body: some View {
         SectionCard {
             SectionHeader(title: "CPU", value: MetricFormat.percent(usage?.totalPercent))
-            HistoryChart(series: [HistorySeries(id: "cpu", values: history, color: .blue)], upperBound: HistoryChart.percentUpperBound)
+            HistoryChart(
+                series: [HistorySeries(id: "cpu", values: history, color: .blue)],
+                upperBound: HistoryChart.percentUpperBound)
             if let perCore = usage?.perCorePercent, !perCore.isEmpty {
                 CoreBars(percents: perCore)
             }

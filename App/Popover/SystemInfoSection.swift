@@ -10,7 +10,9 @@ struct SystemInfoSection: View {
             Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 6) {
                 GridRow {
                     Label(diskText, systemImage: "internaldrive")
-                    Label(MetricFormat.temperature(celsius: info?.cpuTemperatureCelsius), systemImage: "thermometer.medium")
+                    Label(
+                        MetricFormat.temperature(celsius: info?.cpuTemperatureCelsius),
+                        systemImage: "thermometer.medium")
                 }
                 GridRow {
                     Label(MetricFormat.load(info?.load), systemImage: "chart.bar.xaxis")

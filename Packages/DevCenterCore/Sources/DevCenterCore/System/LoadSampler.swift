@@ -6,12 +6,6 @@ public struct LoadAverage: Sendable, Equatable {
     public let oneMinute: Double
     public let fiveMinutes: Double
     public let fifteenMinutes: Double
-
-    init(oneMinute: Double, fiveMinutes: Double, fifteenMinutes: Double) {
-        self.oneMinute = oneMinute
-        self.fiveMinutes = fiveMinutes
-        self.fifteenMinutes = fifteenMinutes
-    }
 }
 
 /// Reads load averages and boot time.

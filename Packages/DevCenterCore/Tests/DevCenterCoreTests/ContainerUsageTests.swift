@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import DevCenterCore
 
 struct ContainerUsageTests {
@@ -29,7 +30,8 @@ struct ContainerUsageTests {
     }
 
     @Test func memoryExcludesInactivePageCache() {
-        let stats = ContainerStats(cpu: counters(container: 0, system: 0), memoryUsageBytes: 1_000, inactiveFileBytes: 300)
+        let stats = ContainerStats(
+            cpu: counters(container: 0, system: 0), memoryUsageBytes: 1_000, inactiveFileBytes: 300)
         #expect(ContainerUsage.memoryUsed(stats) == 700)
     }
 

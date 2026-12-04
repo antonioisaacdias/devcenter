@@ -14,7 +14,9 @@ public struct ColimaDockerRuntime: ContainerRuntime {
         try await dockerClient(for: profile).listContainers()
     }
 
-    public func stats(for container: Container, in profile: ColimaProfile) async throws(ContainerRuntimeError) -> ContainerStats {
+    public func stats(for container: Container, in profile: ColimaProfile) async throws(ContainerRuntimeError)
+        -> ContainerStats
+    {
         try await dockerClient(for: profile).stats(containerID: container.id)
     }
 

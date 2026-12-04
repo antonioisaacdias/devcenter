@@ -26,7 +26,8 @@ struct DiskSampler {
         guard let values = try? Self.rootURL.resourceValues(forKeys: keys) else {
             return nil
         }
-        guard let total = values.volumeTotalCapacity, let available = values.volumeAvailableCapacityForImportantUsage else {
+        guard let total = values.volumeTotalCapacity, let available = values.volumeAvailableCapacityForImportantUsage
+        else {
             return nil
         }
         return DiskUsage(totalBytes: UInt64(max(0, total)), availableBytes: UInt64(max(0, available)))

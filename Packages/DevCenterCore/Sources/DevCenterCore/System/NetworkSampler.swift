@@ -7,24 +7,12 @@ struct InterfaceCounters: Sendable, Equatable {
     public let interfaceName: String
     public let receivedBytes: UInt64
     public let sentBytes: UInt64
-
-    init(interfaceName: String, receivedBytes: UInt64, sentBytes: UInt64) {
-        self.interfaceName = interfaceName
-        self.receivedBytes = receivedBytes
-        self.sentBytes = sentBytes
-    }
 }
 
 /// Network throughput between two counter readings.
 public struct NetworkRate: Sendable, Equatable {
     public let downloadBytesPerSecond: Double
     public let uploadBytesPerSecond: Double
-
-    init(downloadBytesPerSecond: Double, uploadBytesPerSecond: Double) {
-        self.downloadBytesPerSecond = downloadBytesPerSecond
-        self.uploadBytesPerSecond = uploadBytesPerSecond
-    }
-
     /// Returns `nil` when the readings belong to different interfaces or no time passed.
     /// A counter that went down (interface reset) counts as zero traffic.
     static func rate(
@@ -61,12 +49,6 @@ public struct NetworkSnapshot: Sendable, Equatable {
     public let ipv4Address: String?
     /// `nil` on the first reading or right after the primary interface changed.
     public let rate: NetworkRate?
-
-    init(interfaceName: String, ipv4Address: String?, rate: NetworkRate?) {
-        self.interfaceName = interfaceName
-        self.ipv4Address = ipv4Address
-        self.rate = rate
-    }
 }
 
 /// Reads byte counters of the primary interface only. Summing every interface would

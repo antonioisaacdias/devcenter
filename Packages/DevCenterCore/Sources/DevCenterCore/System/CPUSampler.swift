@@ -6,13 +6,6 @@ struct CPUTicks: Sendable, Equatable {
     public var system: UInt32
     public var idle: UInt32
     public var nice: UInt32
-
-    init(user: UInt32, system: UInt32, idle: UInt32, nice: UInt32) {
-        self.user = user
-        self.system = system
-        self.idle = idle
-        self.nice = nice
-    }
 }
 
 /// CPU usage between two tick readings.
@@ -21,12 +14,6 @@ public struct CPUUsage: Sendable, Equatable {
     public let totalPercent: Double
     /// Usage of each core, each 0–100.
     public let perCorePercent: [Double]
-
-    init(totalPercent: Double, perCorePercent: [Double]) {
-        self.totalPercent = totalPercent
-        self.perCorePercent = perCorePercent
-    }
-
     /// Returns `nil` when the two readings cannot be compared (first reading or core count changed).
     static func usage(from previous: [CPUTicks], to current: [CPUTicks]) -> CPUUsage? {
         guard !current.isEmpty, previous.count == current.count else {

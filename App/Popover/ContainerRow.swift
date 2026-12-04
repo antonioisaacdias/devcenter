@@ -108,8 +108,8 @@ private struct PortLinks: View {
     }
 }
 
-private extension ContainerAction {
-    var symbolName: String {
+extension ContainerAction {
+    fileprivate var symbolName: String {
         switch self {
         case .start:
             return "play.fill"
@@ -120,7 +120,7 @@ private extension ContainerAction {
         }
     }
 
-    var title: LocalizedStringKey {
+    fileprivate var title: LocalizedStringKey {
         switch self {
         case .start:
             return "Start"

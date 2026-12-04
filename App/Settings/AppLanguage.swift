@@ -18,8 +18,8 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     /// Reads the app's own domain only; `UserDefaults.standard` would also return the global list.
     static var current: AppLanguage {
         guard let bundleID = Bundle.main.bundleIdentifier,
-              let languages = UserDefaults.standard.persistentDomain(forName: bundleID)?[languagesKey] as? [String],
-              let first = languages.first
+            let languages = UserDefaults.standard.persistentDomain(forName: bundleID)?[languagesKey] as? [String],
+            let first = languages.first
         else {
             return .system
         }

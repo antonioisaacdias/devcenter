@@ -113,7 +113,8 @@ private final class ProcessRun: Sendable {
     /// Called at the deadline. Returns `true` when the process was still running, after
     /// resuming the caller with `.timedOut`.
     func expire() -> Bool {
-        let continuation = state.withLock { current -> CheckedContinuation<Result<ProcessOutput, ProcessRunnerError>, Never>? in
+        let continuation = state.withLock {
+            current -> CheckedContinuation<Result<ProcessOutput, ProcessRunnerError>, Never>? in
             guard !current.hasExited else {
                 return nil
             }

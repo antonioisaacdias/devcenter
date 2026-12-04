@@ -1,4 +1,5 @@
 import Testing
+
 @testable import DevCenterCore
 
 struct SystemAlertLevelTests {
@@ -15,7 +16,8 @@ struct SystemAlertLevelTests {
     }
 
     private func level(_ cpuHistory: [Double], _ pressure: MemoryPressure?) -> SystemAlertLevel {
-        SystemAlertLevel.level(cpuHistory: cpuHistory, pressure: pressure, thresholds: standard, windowSamples: windowSamples)
+        SystemAlertLevel.level(
+            cpuHistory: cpuHistory, pressure: pressure, thresholds: standard, windowSamples: windowSamples)
     }
 
     @Test func calmMachineIsNormal() {
@@ -50,14 +52,18 @@ struct SystemAlertLevelTests {
         (.warningAndCritical, .warning, .elevated),
         (.warningAndCritical, .normal, .normal),
     ])
-    func pressureRuleDecidesWhichLevelsCount(rule: MemoryPressureRule, pressure: MemoryPressure, expected: SystemAlertLevel) {
+    func pressureRuleDecidesWhichLevelsCount(
+        rule: MemoryPressureRule, pressure: MemoryPressure, expected: SystemAlertLevel
+    ) {
         #expect(SystemAlertLevel.pressureLevel(pressure, rule: rule) == expected)
     }
 }
 
 struct AlertThresholdsTests {
     private func thresholds(elevated: Int = 80, critical: Int = 95, window: Int = 10) -> AlertThresholds {
-        AlertThresholds(cpuElevatedPercent: elevated, cpuCriticalPercent: critical, windowSeconds: window, memoryPressureRule: .ignore)
+        AlertThresholds(
+            cpuElevatedPercent: elevated, cpuCriticalPercent: critical, windowSeconds: window,
+            memoryPressureRule: .ignore)
     }
 
     @Test func windowIsConvertedToSamples() {

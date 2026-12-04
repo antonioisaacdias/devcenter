@@ -1,4 +1,5 @@
 import Testing
+
 @testable import DevCenterCore
 
 @MainActor
@@ -20,7 +21,8 @@ struct SystemMonitorTests {
         LiveMetrics(
             cpu: CPUUsage(totalPercent: cpu, perCorePercent: [cpu]),
             memory: pressure.map {
-                MemoryUsage(totalBytes: 100, appBytes: 10, wiredBytes: 0, compressedBytes: 0, swapUsedBytes: 0, pressure: $0)
+                MemoryUsage(
+                    totalBytes: 100, appBytes: 10, wiredBytes: 0, compressedBytes: 0, swapUsedBytes: 0, pressure: $0)
             },
             network: NetworkSnapshot(
                 interfaceName: "en0",
@@ -53,12 +55,13 @@ struct SystemMonitorTests {
         monitor.apply(metrics(cpu: 10, pressure: .warning))
         #expect(monitor.alertLevel == .elevated)
 
-        monitor.setAlertThresholds(AlertThresholds(
-            cpuElevatedPercent: 80,
-            cpuCriticalPercent: 95,
-            windowSeconds: 5,
-            memoryPressureRule: .criticalOnly
-        ))
+        monitor.setAlertThresholds(
+            AlertThresholds(
+                cpuElevatedPercent: 80,
+                cpuCriticalPercent: 95,
+                windowSeconds: 5,
+                memoryPressureRule: .criticalOnly
+            ))
         #expect(monitor.alertLevel == .normal)
     }
 

@@ -6,7 +6,8 @@ struct HTTPRequest: Sendable, Equatable {
 
     /// Serializes the request. `Connection: close` lets the reader stop at end of stream.
     func serialized() -> Data {
-        let text = "\(method) \(path) HTTP/1.1\r\n"
+        let text =
+            "\(method) \(path) HTTP/1.1\r\n"
             + "Host: localhost\r\n"
             + "Connection: close\r\n"
             + "Content-Length: 0\r\n"

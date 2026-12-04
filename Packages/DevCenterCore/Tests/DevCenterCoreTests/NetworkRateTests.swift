@@ -1,4 +1,5 @@
 import Testing
+
 @testable import DevCenterCore
 
 struct NetworkRateTests {
@@ -7,21 +8,23 @@ struct NetworkRateTests {
     }
 
     @Test func dividesByRealElapsedTime() throws {
-        let rate = try #require(NetworkRate.rate(
-            previous: counters(received: 1_000, sent: 100),
-            current: counters(received: 3_000, sent: 300),
-            elapsed: .seconds(2)
-        ))
+        let rate = try #require(
+            NetworkRate.rate(
+                previous: counters(received: 1_000, sent: 100),
+                current: counters(received: 3_000, sent: 300),
+                elapsed: .seconds(2)
+            ))
         #expect(rate.downloadBytesPerSecond == 1_000)
         #expect(rate.uploadBytesPerSecond == 100)
     }
 
     @Test func counterResetCountsAsZero() throws {
-        let rate = try #require(NetworkRate.rate(
-            previous: counters(received: 5_000, sent: 5_000),
-            current: counters(received: 10, sent: 6_000),
-            elapsed: .seconds(1)
-        ))
+        let rate = try #require(
+            NetworkRate.rate(
+                previous: counters(received: 5_000, sent: 5_000),
+                current: counters(received: 10, sent: 6_000),
+                elapsed: .seconds(1)
+            ))
         #expect(rate.downloadBytesPerSecond == 0)
         #expect(rate.uploadBytesPerSecond == 1_000)
     }

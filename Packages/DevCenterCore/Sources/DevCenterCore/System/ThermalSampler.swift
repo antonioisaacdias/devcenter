@@ -34,13 +34,13 @@ final class ThermalSampler {
 
     init() {
         guard let handle = dlopen("/System/Library/Frameworks/IOKit.framework/IOKit", RTLD_NOW),
-              let createClient: CreateClient = Self.symbol("IOHIDEventSystemClientCreate", in: handle),
-              let setMatching: SetMatching = Self.symbol("IOHIDEventSystemClientSetMatching", in: handle),
-              let copyServices: CopyServices = Self.symbol("IOHIDEventSystemClientCopyServices", in: handle),
-              let copyProperty: CopyProperty = Self.symbol("IOHIDServiceClientCopyProperty", in: handle),
-              let copyEvent: CopyEvent = Self.symbol("IOHIDServiceClientCopyEvent", in: handle),
-              let getFloatValue: GetFloatValue = Self.symbol("IOHIDEventGetFloatValue", in: handle),
-              let client = createClient(kCFAllocatorDefault)?.takeRetainedValue()
+            let createClient: CreateClient = Self.symbol("IOHIDEventSystemClientCreate", in: handle),
+            let setMatching: SetMatching = Self.symbol("IOHIDEventSystemClientSetMatching", in: handle),
+            let copyServices: CopyServices = Self.symbol("IOHIDEventSystemClientCopyServices", in: handle),
+            let copyProperty: CopyProperty = Self.symbol("IOHIDServiceClientCopyProperty", in: handle),
+            let copyEvent: CopyEvent = Self.symbol("IOHIDServiceClientCopyEvent", in: handle),
+            let getFloatValue: GetFloatValue = Self.symbol("IOHIDEventGetFloatValue", in: handle),
+            let client = createClient(kCFAllocatorDefault)?.takeRetainedValue()
         else {
             functions = nil
             self.client = nil
@@ -79,7 +79,8 @@ final class ThermalSampler {
 
     /// CPU die sensors are named "PMU tdie…" on Apple Silicon.
     private static func isCPUDieSensor(_ service: AnyObject, functions: Functions) -> Bool {
-        guard let product = functions.copyProperty(service, "Product" as CFString)?.takeRetainedValue() as? String else {
+        guard let product = functions.copyProperty(service, "Product" as CFString)?.takeRetainedValue() as? String
+        else {
             return false
         }
         return product.contains("tdie")

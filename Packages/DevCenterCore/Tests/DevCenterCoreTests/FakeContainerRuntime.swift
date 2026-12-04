@@ -48,14 +48,18 @@ actor FakeContainerRuntime: ContainerRuntime {
         try containersResult.get()
     }
 
-    func stats(for container: Container, in profile: ColimaProfile) async throws(ContainerRuntimeError) -> ContainerStats {
+    func stats(for container: Container, in profile: ColimaProfile) async throws(ContainerRuntimeError)
+        -> ContainerStats
+    {
         guard let stats = statsByContainerID[container.id] else {
             throw .dockerUnreachable
         }
         return stats
     }
 
-    func perform(_ action: ContainerAction, on container: Container, in profile: ColimaProfile) async throws(ContainerRuntimeError) {
+    func perform(_ action: ContainerAction, on container: Container, in profile: ColimaProfile)
+        async throws(ContainerRuntimeError)
+    {
         performedActions.append(action)
         if isHoldingActions {
             await withCheckedContinuation { heldAction = $0 }

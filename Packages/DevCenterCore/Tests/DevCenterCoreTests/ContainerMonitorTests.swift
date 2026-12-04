@@ -1,10 +1,13 @@
 import Testing
+
 @testable import DevCenterCore
 
 @MainActor
 struct ContainerMonitorTests {
-    private let profile = ColimaProfile(name: "default", isRunning: true, cpuCount: 4, memoryBytes: 0, runtime: "docker")
-    private let container = Container(id: "abc", name: "db", image: "mysql", state: .running, statusText: "Up", ports: [])
+    private let profile = ColimaProfile(
+        name: "default", isRunning: true, cpuCount: 4, memoryBytes: 0, runtime: "docker")
+    private let container = Container(
+        id: "abc", name: "db", image: "mysql", state: .running, statusText: "Up", ports: [])
 
     private func makeMonitor(_ runtime: FakeContainerRuntime) -> ContainerMonitor {
         ContainerMonitor(runtime: runtime, plan: PollingPlan(baseSeconds: 1))
@@ -41,10 +44,12 @@ struct ContainerMonitorTests {
         await runtime.setContainers(.success([container]))
         let monitor = makeMonitor(runtime)
         await monitor.refreshContainers()
-        #expect(monitor.state == .loaded([
-            ProfileContainers(profile: profile, containers: [container], refreshError: nil),
-            ProfileContainers(profile: stopped, containers: [], refreshError: nil),
-        ]))
+        #expect(
+            monitor.state
+                == .loaded([
+                    ProfileContainers(profile: profile, containers: [container], refreshError: nil),
+                    ProfileContainers(profile: stopped, containers: [], refreshError: nil),
+                ]))
     }
 
     @Test func keepsLastKnownListWhenDockerFails() async {
@@ -55,9 +60,11 @@ struct ContainerMonitorTests {
         await runtime.setContainers(.failure(.dockerUnreachable))
         await monitor.refreshContainers()
 
-        #expect(monitor.state == .loaded([
-            ProfileContainers(profile: profile, containers: [container], refreshError: .dockerUnreachable),
-        ]))
+        #expect(
+            monitor.state
+                == .loaded([
+                    ProfileContainers(profile: profile, containers: [container], refreshError: .dockerUnreachable)
+                ]))
     }
 
     @Test func profileFailureWithoutEarlierListIsUnavailable() async {

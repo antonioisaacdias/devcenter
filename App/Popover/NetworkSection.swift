@@ -12,8 +12,10 @@ struct NetworkSection: View {
                 Text("Network")
                     .font(.headline)
                 Spacer()
-                Label(MetricFormat.rate(bytesPerSecond: snapshot?.rate?.downloadBytesPerSecond), systemImage: "arrow.down")
-                    .foregroundStyle(.green)
+                Label(
+                    MetricFormat.rate(bytesPerSecond: snapshot?.rate?.downloadBytesPerSecond), systemImage: "arrow.down"
+                )
+                .foregroundStyle(.green)
                 Label(MetricFormat.rate(bytesPerSecond: snapshot?.rate?.uploadBytesPerSecond), systemImage: "arrow.up")
                     .foregroundStyle(.orange)
             }

@@ -41,7 +41,8 @@ final class VisibilityTrackingView: NSView {
     }
 
     private func observe(_ name: Notification.Name, of window: NSWindow, isVisible: Bool) {
-        let observer = NotificationCenter.default.addObserver(forName: name, object: window, queue: .main) { [weak self] _ in
+        let observer = NotificationCenter.default.addObserver(forName: name, object: window, queue: .main) {
+            [weak self] _ in
             MainActor.assumeIsolated {
                 self?.onChange(isVisible)
             }

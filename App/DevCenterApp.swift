@@ -7,14 +7,18 @@ struct DevCenterApp: App {
     @State private var systemMonitor: SystemMonitor
     @State private var containerMonitor: ContainerMonitor
     @AppStorage(SettingsKeys.pollingBaseSeconds) private var pollingBaseSeconds = PollingPlan.defaultBaseSeconds
-    @AppStorage(SettingsKeys.alertCPUElevatedPercent) private var alertCPUElevatedPercent = AlertThresholds.defaultCPUElevatedPercent
-    @AppStorage(SettingsKeys.alertCPUCriticalPercent) private var alertCPUCriticalPercent = AlertThresholds.defaultCPUCriticalPercent
+    @AppStorage(SettingsKeys.alertCPUElevatedPercent) private var alertCPUElevatedPercent = AlertThresholds
+        .defaultCPUElevatedPercent
+    @AppStorage(SettingsKeys.alertCPUCriticalPercent) private var alertCPUCriticalPercent = AlertThresholds
+        .defaultCPUCriticalPercent
     @AppStorage(SettingsKeys.alertWindowSeconds) private var alertWindowSeconds = AlertThresholds.defaultWindowSeconds
-    @AppStorage(SettingsKeys.alertMemoryPressureRule) private var alertMemoryPressureRule = AlertThresholds.defaultMemoryPressureRule
+    @AppStorage(SettingsKeys.alertMemoryPressureRule) private var alertMemoryPressureRule = AlertThresholds
+        .defaultMemoryPressureRule
 
     init() {
         let plan = StoredSettings.pollingPlan()
-        let system = SystemMonitor(sampler: SystemSampler(), plan: plan, alertThresholds: StoredSettings.alertThresholds())
+        let system = SystemMonitor(
+            sampler: SystemSampler(), plan: plan, alertThresholds: StoredSettings.alertThresholds())
         // Popover content does not exist until the first click, so live polling starts here.
         system.start()
         _systemMonitor = State(initialValue: system)
