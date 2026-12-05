@@ -15,6 +15,13 @@ temperature) and Colima containers. SwiftUI `MenuBarExtra(.window)`, macOS 14+, 
 - Integration tests (real Colima): `DEVCENTER_INTEGRATION=1 swift test --package-path Packages/DevCenterCore`
 - Build: `xcodegen generate && xcodebuild -project DevCenter.xcodeproj -scheme DevCenter -configuration Debug -derivedDataPath build/dd build`
 
+## Branches
+
+- Feature branches open pull requests into `develop` (the default branch).
+- `develop` is merged into `main` through a pull request; the `Branch flow` check rejects any other source.
+- Releases are tags `vX.Y.Z` on `main`; the release workflow builds and publishes the DMG.
+- Direct pushes to `main` and `develop` are blocked.
+
 ## Architecture
 
 Apple "MV" with Observation: `SystemMonitor` and `ContainerMonitor` (`@Observable @MainActor`)
