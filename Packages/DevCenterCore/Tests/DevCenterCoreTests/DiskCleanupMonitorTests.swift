@@ -224,4 +224,75 @@ struct DiskCleanupMonitorTests {
         #expect(home.exists(".m2/repository/lib.jar"))
         #expect(!monitor.isBusy)
     }
+
+    @Test func dockerKeepsLastSizeWhenRemeasuringFails() async throws {
+        let home = try TemporaryHome()
+        defer { home.remove() }
+        let runtime = FakeContainerRuntime()
+        await runtime.setProfiles(.success([profile]))
+        await runtime.setReclaimable(.success(500))
+        await runtime.setReclaimableAfterPrune(.failure(.dockerUnreachable))
+        let monitor = makeMonitor(home: home, runtime: runtime)
+        await monitor.analyzeAll()
+
+        await monitor.performClean(.docker)
+
+        #expect(bytes(monitor.states[.docker]) == 500)
+    }
+
+    @Test func nestedProjectFoldersAreSearchedOnce() async throws {
+        let home = try TemporaryHome()
+        defer { home.remove() }
+        try makeProjects(in: home)
+        let monitor = DiskCleanupMonitor(
+            runtime: FakeContainerRuntime(),
+            projectFolders: [home.url.appending(path: "Projects"), home.url.appending(path: "Projects/web")],
+            includesNodeModules: false,
+            home: home.url)
+
+        await monitor.analyzeAll()
+
+        #expect(monitor.projectEntries[.projectBuildCaches]?.count == 3)
+    }
+
+    @Test func wholeItemCleanWaitsForEntriesBeingDeleted() async throws {
+        let home = try TemporaryHome()
+        defer { home.remove() }
+        try makeProjects(in: home)
+        let monitor = makeMonitor(home: home)
+        await monitor.analyzeAll()
+        let entries = try #require(monitor.projectEntries[.projectBuildCaches])
+        let first = try #require(entries.first)
+
+        async let single: Void = monitor.performClean(first, of: .projectBuildCaches)
+        async let whole: Void = monitor.performClean(.projectBuildCaches)
+        _ = await (single, whole)
+
+        #expect(monitor.incompleteItems.isEmpty)
+    }
+
+    @Test func selectionPlanSplitsWholeItemsFromSingleEntries() async throws {
+        let home = try TemporaryHome()
+        defer { home.remove() }
+        try makeProjects(in: home)
+        try home.file("Library/Logs/app.log", bytes: Self.fileBytes)
+        let monitor = makeMonitor(home: home, includesNodeModules: true)
+        await monitor.analyzeAll()
+        let buildEntries = try #require(monitor.projectEntries[.projectBuildCaches])
+        let modules = try #require(monitor.projectEntries[.nodeModules])
+        var selection = DiskCleanupSelection()
+
+        selection.toggle(.logs, entries: [])
+        selection.toggle(.nodeModules, entries: modules)
+        selection.toggle(buildEntries[0])
+
+        #expect(selection.mark(for: .nodeModules, entries: modules) == .on)
+        #expect(selection.mark(for: .projectBuildCaches, entries: buildEntries) == .partial)
+        let plan = selection.cleanupPlan(projectEntries: monitor.projectEntries)
+        #expect(plan.items == [.logs, .nodeModules])
+        #expect(plan.entries[.projectBuildCaches] == [buildEntries[0]])
+        let logsBytes = try #require(bytes(monitor.states[.logs]))
+        let modulesBytes = try #require(bytes(monitor.states[.nodeModules]))
+        #expect(monitor.bytes(of: selection) == logsBytes + modulesBytes + buildEntries[0].bytes)
+    }
 }

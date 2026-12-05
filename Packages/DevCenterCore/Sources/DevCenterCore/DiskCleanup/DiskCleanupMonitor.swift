@@ -1,13 +1,6 @@
 import Foundation
 import Observation
 
-public enum DiskCleanupState: Sendable, Equatable {
-    case measuring
-    case measured(bytes: UInt64)
-    case cleaning(bytes: UInt64)
-    case noAccess
-}
-
 @Observable
 @MainActor
 public final class DiskCleanupMonitor {
@@ -89,9 +82,14 @@ public final class DiskCleanupMonitor {
         }
     }
 
-    public func clean(items: [DiskCleanupItem], entries: [DiskCleanupItem: [DiskCleanupEntry]]) {
+    public func bytes(of selection: DiskCleanupSelection) -> UInt64 {
+        selection.bytes(states: states, projectEntries: projectEntries)
+    }
+
+    public func clean(_ selection: DiskCleanupSelection) {
+        let plan = selection.cleanupPlan(projectEntries: projectEntries)
         Task {
-            await performClean(items: items, entries: entries)
+            await performClean(items: plan.items, entries: plan.entries)
         }
     }
 
@@ -135,6 +133,10 @@ public final class DiskCleanupMonitor {
         guard item.isCleanable, case .measured(let bytes) = states[item] else {
             return
         }
+        let itemEntryIDs = (projectEntries[item] ?? []).map(\.id)
+        guard !itemEntryIDs.contains(where: cleaningEntryIDs.contains) else {
+            return
+        }
         states[item] = .cleaning(bytes: bytes)
         incompleteItems.remove(item)
         if item.isPerProject {
@@ -171,7 +173,7 @@ public final class DiskCleanupMonitor {
 
     private func measure(_ item: DiskCleanupItem) async {
         if item == .docker {
-            states[item] = await dockerReclaimableBytes().map { .measured(bytes: $0) }
+            await measureDocker()
             return
         }
         let home = self.home
@@ -182,21 +184,33 @@ public final class DiskCleanupMonitor {
             states[item] = .noAccess
             return
         }
-        let bytes = await FileTree.offMain { FileTree.allocatedBytes(of: entries) }
-        states[item] = .measured(bytes: bytes)
         if item == .downloads {
             let cutoff = Date().addingTimeInterval(-Self.staleDownloadAge.inSeconds)
             staleDownloadsBytes = await FileTree.offMain {
                 FileTree.allocatedBytes(of: entries, accessedBefore: cutoff)
             }
         }
+        let bytes = await FileTree.offMain { FileTree.allocatedBytes(of: entries) }
+        states[item] = .measured(bytes: bytes)
+    }
+
+    private func measureDocker() async {
+        if let bytes = await dockerReclaimableBytes() {
+            states[.docker] = .measured(bytes: bytes)
+            return
+        }
+        if case .cleaning(let bytes) = states[.docker] {
+            states[.docker] = .measured(bytes: bytes)
+            return
+        }
+        states[.docker] = nil
     }
 
     private func measureProjects(_ items: [DiskCleanupItem]) async {
         guard !items.isEmpty else {
             return
         }
-        let folders = projectFolders
+        let folders = FileTree.outermostRoots(projectFolders)
         let wanted = Set(items)
         let found = await FileTree.offMain {
             FileTree.findDirectories(in: folders, skippingNames: Self.skippedDirectoryNames) { url in
@@ -248,8 +262,12 @@ public final class DiskCleanupMonitor {
     }
 
     private func dockerProfiles() async -> [ColimaProfile] {
-        let profiles = (try? await runtime.listProfiles()) ?? []
-        return profiles.filter { $0.isRunning && $0.usesDocker }
+        do {
+            return try await runtime.listProfiles().filter { $0.isRunning && $0.usesDocker }
+        } catch {
+            Log.diskCleanup.debug("Listing Colima profiles failed: \(String(describing: error), privacy: .public)")
+            return []
+        }
     }
 
     private func dockerReclaimableBytes() async -> UInt64? {

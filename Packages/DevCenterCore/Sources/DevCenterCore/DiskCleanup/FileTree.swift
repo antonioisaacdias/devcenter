@@ -1,9 +1,5 @@
 import Foundation
 
-enum FileTreeError: Error, Sendable, Equatable {
-    case noAccess
-}
-
 enum FileTree {
     static func entries(in roots: [URL], excluding excluded: [URL]) throws(FileTreeError) -> [URL] {
         let excludedPaths = Set(excluded.map(\.standardizedFileURL.path))
@@ -24,6 +20,22 @@ enum FileTree {
             result += children.filter { !excludedPaths.contains($0.standardizedFileURL.path) }
         }
         return result
+    }
+
+    static func outermostRoots(_ roots: [URL]) -> [URL] {
+        let paths = roots.map { $0.standardizedFileURL.path }
+        var kept: [URL] = []
+        for (index, root) in roots.enumerated() {
+            let path = paths[index]
+            let isDuplicate = paths[..<index].contains(path)
+            let isNested = paths.contains { other in
+                other != path && path.hasPrefix(other.hasSuffix("/") ? other : other + "/")
+            }
+            if !isDuplicate, !isNested {
+                kept.append(root)
+            }
+        }
+        return kept
     }
 
     static func findDirectories<Match>(
@@ -85,9 +97,13 @@ enum FileTree {
     }
 
     static func allocatedBytes(of entries: [URL], accessedBefore cutoff: Date) -> UInt64 {
+        let keys: Set<URLResourceKey> = [.isDirectoryKey, .contentAccessDateKey, .contentModificationDateKey]
         let stale = entries.filter { entry in
-            let values = try? entry.resourceValues(forKeys: [.contentAccessDateKey])
-            guard let date = values?.contentAccessDate else {
+            guard let values = try? entry.resourceValues(forKeys: keys) else {
+                return false
+            }
+            let date = values.isDirectory == true ? values.contentModificationDate : values.contentAccessDate
+            guard let date else {
                 return false
             }
             return date < cutoff

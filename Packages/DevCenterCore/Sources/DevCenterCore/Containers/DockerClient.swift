@@ -6,8 +6,12 @@ struct DockerClient: Sendable {
     static let pollingTimeout: Duration = .seconds(2)
     /// `stop` waits for the container's own stop timeout (10 s by default).
     static let actionTimeout: Duration = .seconds(30)
-    static let diskTimeout: Duration = .seconds(120)
-    private static let pruneAllUnusedImagesPath = "/images/prune?filters=%7B%22dangling%22%3A%5B%22false%22%5D%7D"
+    static let diskTimeout: Duration = .seconds(600)
+    static let prunePaths = [
+        "/images/prune?filters=%7B%22dangling%22%3A%5B%22false%22%5D%7D",
+        "/build/prune?all=true",
+        "/volumes/prune?filters=%7B%22label%22%3A%5B%22com.docker.volume.anonymous%22%5D%7D",
+    ]
 
     private let http: UnixSocketHTTPClient
 
@@ -45,9 +49,17 @@ struct DockerClient: Sendable {
     }
 
     func prune() async throws(ContainerRuntimeError) {
-        _ = try await send("POST", Self.pruneAllUnusedImagesPath, timeout: Self.diskTimeout)
-        _ = try await send("POST", "/build/prune", timeout: Self.diskTimeout)
-        _ = try await send("POST", "/volumes/prune", timeout: Self.diskTimeout)
+        var firstError: ContainerRuntimeError?
+        for path in Self.prunePaths {
+            do {
+                _ = try await send("POST", path, timeout: Self.diskTimeout)
+            } catch {
+                firstError = firstError ?? error
+            }
+        }
+        if let firstError {
+            throw firstError
+        }
     }
 
     private func send(

@@ -8,8 +8,7 @@ struct DiskCleanupSection: View {
     @Environment(DiskCleanupMonitor.self) private var monitor
     @Environment(\.openURL) private var openURL
     @State private var isSelecting = false
-    @State private var selectedItems: Set<DiskCleanupItem> = []
-    @State private var selectedEntryIDs: Set<DiskCleanupEntry.ID> = []
+    @State private var selection = DiskCleanupSelection()
     @State private var isConfirmingSelection = false
 
     var body: some View {
@@ -21,12 +20,12 @@ struct DiskCleanupSection: View {
                     ProjectCacheList(
                         entries: entries,
                         cleaningIDs: monitor.cleaningEntryIDs,
-                        selectedIDs: isSelecting ? selectedEntryIDs : nil,
+                        selection: isSelecting ? selection : nil,
                         onClean: { entry in
                             monitor.clean(entry, of: item)
                         },
                         onToggleSelection: { entry in
-                            toggle(entry)
+                            selection.toggle(entry)
                         }
                     )
                 }
@@ -66,14 +65,15 @@ struct DiskCleanupSection: View {
 
     @ViewBuilder
     private var selectionBar: some View {
-        let count = selectedItems.count + selectedEntryIDs.count
-        let size = MetricFormat.bytes(selectedBytes)
+        let count = selection.count
+        let size = MetricFormat.bytes(monitor.bytes(of: selection))
         if isConfirmingSelection {
             ConfirmationBar(
                 message: "Delete \(count) items (\(size))?",
                 confirmTitle: "Delete",
                 onConfirm: {
-                    deleteSelection()
+                    monitor.clean(selection)
+                    endSelection()
                 },
                 onCancel: {
                     isConfirmingSelection = false
@@ -114,19 +114,6 @@ struct DiskCleanupSection: View {
         }
     }
 
-    private var selectedBytes: UInt64 {
-        let itemBytes = selectedItems.reduce(UInt64(0)) { total, item in
-            guard case .measured(let bytes) = monitor.states[item] else {
-                return total
-            }
-            return total + bytes
-        }
-        let entryBytes = monitor.projectEntries.values.joined()
-            .filter { selectedEntryIDs.contains($0.id) }
-            .reduce(UInt64(0)) { $0 + $1.bytes }
-        return itemBytes + entryBytes
-    }
-
     private func row(_ item: DiskCleanupItem) -> some View {
         DiskCleanupRow(
             title: item.title,
@@ -135,7 +122,7 @@ struct DiskCleanupSection: View {
             state: monitor.states[item] ?? .measuring,
             isIncomplete: monitor.incompleteItems.contains(item),
             isCleanable: item.isCleanable,
-            selection: isSelecting ? mark(for: item) : nil,
+            selection: isSelecting ? selection.mark(for: item, entries: monitor.projectEntries[item] ?? []) : nil,
             onClean: {
                 monitor.clean(item)
             },
@@ -150,73 +137,15 @@ struct DiskCleanupSection: View {
                 }
             },
             onToggleSelection: {
-                toggle(item)
+                selection.toggle(item, entries: monitor.projectEntries[item] ?? [])
             }
         )
-    }
-
-    private func mark(for item: DiskCleanupItem) -> SelectionMark {
-        guard item.isPerProject else {
-            return selectedItems.contains(item) ? .on : .off
-        }
-        let entryIDs = (monitor.projectEntries[item] ?? []).map(\.id)
-        let selectedCount = entryIDs.filter { selectedEntryIDs.contains($0) }.count
-        if selectedCount == 0 {
-            return .off
-        }
-        if selectedCount == entryIDs.count {
-            return .on
-        }
-        return .partial
-    }
-
-    private func toggle(_ item: DiskCleanupItem) {
-        guard item.isPerProject else {
-            if selectedItems.contains(item) {
-                selectedItems.remove(item)
-            } else {
-                selectedItems.insert(item)
-            }
-            return
-        }
-        let entryIDs = Set((monitor.projectEntries[item] ?? []).map(\.id))
-        if mark(for: item) == .on {
-            selectedEntryIDs.subtract(entryIDs)
-        } else {
-            selectedEntryIDs.formUnion(entryIDs)
-        }
-    }
-
-    private func toggle(_ entry: DiskCleanupEntry) {
-        if selectedEntryIDs.contains(entry.id) {
-            selectedEntryIDs.remove(entry.id)
-        } else {
-            selectedEntryIDs.insert(entry.id)
-        }
-    }
-
-    private func deleteSelection() {
-        var items = DiskCleanupItem.allCases.filter { selectedItems.contains($0) }
-        var entries: [DiskCleanupItem: [DiskCleanupEntry]] = [:]
-        for item in DiskCleanupItem.allCases where item.isPerProject {
-            switch mark(for: item) {
-            case .on:
-                items.append(item)
-            case .partial:
-                entries[item] = (monitor.projectEntries[item] ?? []).filter { selectedEntryIDs.contains($0.id) }
-            case .off:
-                break
-            }
-        }
-        monitor.clean(items: items, entries: entries)
-        endSelection()
     }
 
     private func endSelection() {
         isSelecting = false
         isConfirmingSelection = false
-        selectedItems = []
-        selectedEntryIDs = []
+        selection = DiskCleanupSelection()
     }
 
     private func detail(for item: DiskCleanupItem) -> String? {

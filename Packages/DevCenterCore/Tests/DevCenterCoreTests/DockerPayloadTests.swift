@@ -51,6 +51,11 @@ struct DockerDiskUsagePayloadTests {
         #expect(payload.reclaimableBytes == 400 + 50 + 40 + 30)
     }
 
+    @Test func volumePruneOnlyTargetsAnonymousVolumes() throws {
+        let volumePath = try #require(DockerClient.prunePaths.first { $0.hasPrefix("/volumes/prune") })
+        #expect(volumePath.removingPercentEncoding?.contains(DockerDiskUsagePayload.anonymousVolumeLabel) == true)
+    }
+
     @Test func missingSectionsCountAsEmpty() throws {
         let payload = try JSONDecoder().decode(DockerDiskUsagePayload.self, from: Data("{}".utf8))
         #expect(payload.reclaimableBytes == 0)

@@ -6,7 +6,7 @@ struct ProjectCacheList: View {
 
     let entries: [DiskCleanupEntry]
     let cleaningIDs: Set<DiskCleanupEntry.ID>
-    let selectedIDs: Set<DiskCleanupEntry.ID>?
+    let selection: DiskCleanupSelection?
     let onClean: (DiskCleanupEntry) -> Void
     let onToggleSelection: (DiskCleanupEntry) -> Void
 
@@ -45,8 +45,8 @@ struct ProjectCacheList: View {
                 if cleaningIDs.contains(entry.id) {
                     ProgressView()
                         .controlSize(.small)
-                } else if let selectedIDs {
-                    SelectionBox(mark: selectedIDs.contains(entry.id) ? .on : .off) {
+                } else if let selection {
+                    SelectionBox(mark: selection.mark(for: entry)) {
                         onToggleSelection(entry)
                     }
                 } else {
@@ -59,7 +59,7 @@ struct ProjectCacheList: View {
                     .hoverHint("Delete")
                 }
             }
-            if pendingID == entry.id, selectedIDs == nil {
+            if pendingID == entry.id, selection == nil {
                 ConfirmationBar(
                     message: "Delete \(Self.shortName(of: entry.url)) (\(MetricFormat.bytes(entry.bytes)))?",
                     confirmTitle: "Delete",

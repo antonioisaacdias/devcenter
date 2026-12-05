@@ -10,6 +10,7 @@ actor FakeContainerRuntime: ContainerRuntime {
     private(set) var performedProfileActions: [ProfileAction] = []
     var reclaimableResult: Result<UInt64, ContainerRuntimeError> = .success(0)
     private(set) var prunedProfiles: [String] = []
+    var reclaimableAfterPrune: Result<UInt64, ContainerRuntimeError> = .success(0)
     /// When set, `perform` waits here until `releaseAction()` is called.
     private var isHoldingActions = false
     private var heldAction: CheckedContinuation<Void, Never>?
@@ -32,6 +33,10 @@ actor FakeContainerRuntime: ContainerRuntime {
 
     func setReclaimable(_ result: Result<UInt64, ContainerRuntimeError>) {
         reclaimableResult = result
+    }
+
+    func setReclaimableAfterPrune(_ result: Result<UInt64, ContainerRuntimeError>) {
+        reclaimableAfterPrune = result
     }
 
     func holdActions() {
@@ -85,6 +90,6 @@ actor FakeContainerRuntime: ContainerRuntime {
 
     func prune(in profile: ColimaProfile) async throws(ContainerRuntimeError) {
         prunedProfiles.append(profile.name)
-        reclaimableResult = .success(0)
+        reclaimableResult = reclaimableAfterPrune
     }
 }

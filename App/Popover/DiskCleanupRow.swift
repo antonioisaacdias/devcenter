@@ -8,7 +8,7 @@ struct DiskCleanupRow: View {
     let state: DiskCleanupState
     let isIncomplete: Bool
     let isCleanable: Bool
-    let selection: SelectionMark?
+    let selection: DiskCleanupSelection.Mark?
     let onClean: () -> Void
     let onReveal: () -> Void
     let onGrantAccess: () -> Void

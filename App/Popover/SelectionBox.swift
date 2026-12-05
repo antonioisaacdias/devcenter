@@ -1,7 +1,8 @@
+import DevCenterCore
 import SwiftUI
 
 struct SelectionBox: View {
-    let mark: SelectionMark
+    let mark: DiskCleanupSelection.Mark
     let onToggle: () -> Void
 
     var body: some View {

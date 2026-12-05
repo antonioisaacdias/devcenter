@@ -75,4 +75,30 @@ struct FileTreeTests {
 
         #expect(stale == FileTree.allocatedBytes(of: old))
     }
+
+    @Test func staleFoldersUseModificationDateBecauseSizingTouchesAccessDate() throws {
+        let home = try TemporaryHome()
+        defer { home.remove() }
+        try home.file("downloads/old-project/a.bin", bytes: Self.fileBytes)
+        var folder = home.url.appending(path: "downloads/old-project")
+        var values = URLResourceValues()
+        values.contentModificationDate = Date(timeIntervalSinceNow: -60 * 24 * 60 * 60)
+        values.contentAccessDate = Date()
+        try folder.setResourceValues(values)
+        let entries = try FileTree.entries(in: [home.url.appending(path: "downloads")], excluding: [])
+
+        let stale = FileTree.allocatedBytes(of: entries, accessedBefore: Date(timeIntervalSinceNow: -24 * 60 * 60))
+
+        #expect(stale >= UInt64(Self.fileBytes))
+    }
+
+    @Test func outermostRootsDropDuplicatesAndNestedFolders() {
+        let roots = ["/a/projects", "/a/projects/web", "/a/projects", "/a/projects-old", "/b"].map {
+            URL(fileURLWithPath: $0)
+        }
+
+        let kept = FileTree.outermostRoots(roots).map(\.path)
+
+        #expect(kept == ["/a/projects", "/a/projects-old", "/b"])
+    }
 }
