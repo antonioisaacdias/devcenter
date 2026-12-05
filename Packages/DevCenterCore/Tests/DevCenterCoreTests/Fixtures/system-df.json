@@ -1,0 +1,20 @@
+{
+  "LayersSize": 3000,
+  "Images": [
+    {"Containers": 1, "Id": "sha256:used", "Size": 1000, "SharedSize": 0},
+    {"Containers": 0, "Id": "sha256:unused", "Size": 500, "SharedSize": 100},
+    {"Containers": 0, "Id": "sha256:unknown-shared", "Size": 50, "SharedSize": -1}
+  ],
+  "Containers": [],
+  "Volumes": [
+    {"Name": "anonymous-unused", "Labels": {"com.docker.volume.anonymous": ""}, "UsageData": {"RefCount": 0, "Size": 40}},
+    {"Name": "anonymous-used", "Labels": {"com.docker.volume.anonymous": ""}, "UsageData": {"RefCount": 1, "Size": 70}},
+    {"Name": "named-unused", "Labels": {"com.docker.compose.volume": "db"}, "UsageData": {"RefCount": 0, "Size": 900}},
+    {"Name": "no-labels", "Labels": null, "UsageData": {"RefCount": 0, "Size": 900}}
+  ],
+  "BuildCache": [
+    {"ID": "idle", "InUse": false, "Shared": false, "Size": 30},
+    {"ID": "busy", "InUse": true, "Shared": false, "Size": 300},
+    {"ID": "shared", "InUse": false, "Shared": true, "Size": 300}
+  ]
+}

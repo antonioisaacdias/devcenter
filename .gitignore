@@ -1,0 +1,7 @@
+DevCenter.dmg
+DevCenter.xcodeproj/
+build/
+.build/
+.swiftpm/
+.remember/
+.DS_Store
