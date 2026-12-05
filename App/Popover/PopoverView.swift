@@ -23,6 +23,7 @@ struct PopoverView: View {
                 }
         }
         .frame(width: Self.width, height: min(max(contentHeight, 1), Self.maxHeight))
+        .hoverHintHost()
         .background(
             PopoverVisibilityReader { isVisible in
                 Self.logger.info("Popover visible: \(isVisible, privacy: .public)")

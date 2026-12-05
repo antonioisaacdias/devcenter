@@ -27,7 +27,7 @@ private struct CoreBars: View {
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 3) {
-            ForEach(Array(percents.enumerated()), id: \.offset) { _, percent in
+            ForEach(Array(percents.enumerated()), id: \.offset) { index, percent in
                 ZStack(alignment: .bottom) {
                     RoundedRectangle(cornerRadius: 2)
                         .fill(.quaternary)
@@ -36,6 +36,7 @@ private struct CoreBars: View {
                         .frame(height: Self.height * min(max(percent, 0), Self.percentScale) / Self.percentScale)
                 }
                 .frame(height: Self.height)
+                .hoverHint("Core \(index + 1): \(MetricFormat.percent(percent))")
             }
         }
         .transaction { transaction in

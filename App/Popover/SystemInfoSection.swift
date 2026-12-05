@@ -10,19 +10,22 @@ struct SystemInfoSection: View {
             Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 6) {
                 GridRow {
                     Label(diskText, systemImage: "internaldrive")
+                        .hoverHint("Disk used / total")
                     Label(
                         MetricFormat.temperature(celsius: info?.cpuTemperatureCelsius),
                         systemImage: "thermometer.medium")
+                    .hoverHint("CPU temperature")
                 }
                 GridRow {
                     Label(MetricFormat.load(info?.load), systemImage: "chart.bar.xaxis")
-                        .help("Load average (1, 5, 15 min)")
+                        .hoverHint("Load average (1, 5, 15 min)")
                     Label(MetricFormat.uptime(since: info?.bootDate), systemImage: "clock")
-                        .help("Uptime")
+                        .hoverHint("Uptime")
                 }
                 if let battery = info?.battery {
                     GridRow {
                         Label(MetricFormat.percent(battery.percent), systemImage: batterySymbol(battery))
+                            .hoverHint(battery.isCharging ? "Battery (charging)" : "Battery")
                     }
                 }
             }

@@ -18,15 +18,16 @@ struct ContainerRow: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
                 StatusDot(color: stateColor)
-                    .help(container.statusText)
+                    .hoverHint(verbatim: container.statusText)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(container.name)
                         .lineLimit(1)
-                        .help(container.statusText)
+                        .hoverHint(verbatim: container.statusText)
                     Text(container.image)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
+                        .hoverHint(verbatim: container.image)
                     if !container.publishedPorts.isEmpty {
                         PortLinks(ports: container.publishedPorts)
                     }
@@ -36,6 +37,7 @@ struct ContainerRow: View {
                     Text(usageText)
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
+                        .hoverHint("CPU · Memory")
                 }
                 actionButtons
             }
@@ -74,7 +76,7 @@ struct ContainerRow: View {
                     Image(systemName: action.symbolName)
                 }
                 .buttonStyle(.borderless)
-                .help(action.title)
+                .hoverHint(action.title)
             }
         }
     }
@@ -125,6 +127,7 @@ private struct PortLinks: View {
             Link(destination: url) {
                 Text(verbatim: mapping)
             }
+            .hoverHint("Open \(url.absoluteString)")
         } else {
             Text(verbatim: mapping)
                 .foregroundStyle(.secondary)

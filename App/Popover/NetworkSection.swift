@@ -16,8 +16,10 @@ struct NetworkSection: View {
                     MetricFormat.rate(bytesPerSecond: snapshot?.rate?.downloadBytesPerSecond), systemImage: "arrow.down"
                 )
                 .foregroundStyle(.green)
+                .hoverHint("Download")
                 Label(MetricFormat.rate(bytesPerSecond: snapshot?.rate?.uploadBytesPerSecond), systemImage: "arrow.up")
                     .foregroundStyle(.orange)
+                    .hoverHint("Upload")
             }
             .font(.callout.monospacedDigit())
             HistoryChart(series: [

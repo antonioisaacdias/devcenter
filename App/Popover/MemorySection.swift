@@ -104,6 +104,7 @@ private struct MemoryLegend: View {
                     Text(MetricFormat.bytes(category.bytes(in: usage)))
                         .monospacedDigit()
                 }
+                .hoverHint(category.title)
             }
             Spacer(minLength: 0)
         }
@@ -132,6 +133,7 @@ private struct PressureBadge: View {
             .padding(.vertical, 2)
             .background(color.opacity(0.2), in: Capsule())
             .foregroundStyle(color)
+            .hoverHint("Memory pressure")
     }
 
     private var title: LocalizedStringKey {

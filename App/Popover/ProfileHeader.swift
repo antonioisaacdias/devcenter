@@ -14,6 +14,7 @@ struct ProfileHeader: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack {
                 StatusDot(color: profile.isRunning ? .green : .secondary)
+                    .hoverHint(profile.isRunning ? "Running" : "Stopped")
                 Text(profile.name)
                     .font(.subheadline.bold())
                 Spacer()
@@ -71,7 +72,7 @@ struct ProfileHeader: View {
                 Image(systemName: action == .start ? "play.fill" : "stop.fill")
             }
             .buttonStyle(.borderless)
-            .help(action == .start ? "Start Colima" : "Stop Colima")
+            .hoverHint(action == .start ? "Start Colima" : "Stop Colima")
         }
     }
 

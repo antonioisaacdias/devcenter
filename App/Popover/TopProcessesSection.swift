@@ -29,6 +29,7 @@ struct TopProcessesSection: View {
                     Text(process.name)
                         .lineLimit(1)
                         .truncationMode(.middle)
+                        .hoverHint(verbatim: process.name)
                     Spacer()
                     Text(value(for: process))
                         .monospacedDigit()
