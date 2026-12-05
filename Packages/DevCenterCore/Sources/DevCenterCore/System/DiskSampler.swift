@@ -19,11 +19,12 @@ public struct DiskUsage: Sendable, Equatable {
 }
 
 struct DiskSampler {
-    private static let rootURL = URL(fileURLWithPath: "/")
+    private static let rootPath = "/"
 
     func sample() -> DiskUsage? {
         let keys: Set<URLResourceKey> = [.volumeTotalCapacityKey, .volumeAvailableCapacityForImportantUsageKey]
-        guard let values = try? Self.rootURL.resourceValues(forKeys: keys) else {
+        let rootURL = URL(fileURLWithPath: Self.rootPath)
+        guard let values = try? rootURL.resourceValues(forKeys: keys) else {
             return nil
         }
         guard let total = values.volumeTotalCapacity, let available = values.volumeAvailableCapacityForImportantUsage
