@@ -104,7 +104,7 @@ private struct MemoryLegend: View {
                     Text(MetricFormat.bytes(category.bytes(in: usage)))
                         .monospacedDigit()
                 }
-                .hoverHint(category.title)
+                .hoverHint(category.title, isAccessibilityHint: false)
             }
             Spacer(minLength: 0)
         }

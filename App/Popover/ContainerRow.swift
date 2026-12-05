@@ -22,7 +22,7 @@ struct ContainerRow: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(container.name)
                         .lineLimit(1)
-                        .hoverHint(verbatim: container.statusText)
+                        .hoverHint(verbatim: container.name)
                     Text(container.image)
                         .font(.caption)
                         .foregroundStyle(.secondary)

@@ -11,6 +11,7 @@ struct PopoverView: View {
     @Environment(SystemMonitor.self) private var systemMonitor
     @Environment(ContainerMonitor.self) private var containerMonitor
     @State private var contentHeight: CGFloat = 0
+    @State private var isVisible = false
 
     var body: some View {
         ScrollView {
@@ -24,9 +25,11 @@ struct PopoverView: View {
         }
         .frame(width: Self.width, height: min(max(contentHeight, 1), Self.maxHeight))
         .hoverHintHost()
+        .environment(\.isHoverHintEnabled, isVisible)
         .background(
             PopoverVisibilityReader { isVisible in
                 Self.logger.info("Popover visible: \(isVisible, privacy: .public)")
+                self.isVisible = isVisible
                 systemMonitor.setDetailedPolling(isVisible)
                 containerMonitor.setPolling(isVisible)
             }
