@@ -1,0 +1,21 @@
+name: Branch flow
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions: {}
+
+jobs:
+  source-is-develop:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only develop can be merged into main
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [ "$HEAD_REF" != "develop" ]; then
+            echo "Pull requests into main must come from develop, not $HEAD_REF."
+            exit 1
+          fi
