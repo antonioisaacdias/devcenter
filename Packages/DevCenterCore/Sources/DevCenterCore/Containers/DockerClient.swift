@@ -6,6 +6,8 @@ struct DockerClient: Sendable {
     static let pollingTimeout: Duration = .seconds(2)
     /// `stop` waits for the container's own stop timeout (10 s by default).
     static let actionTimeout: Duration = .seconds(30)
+    static let diskTimeout: Duration = .seconds(120)
+    private static let pruneAllUnusedImagesPath = "/images/prune?filters=%7B%22dangling%22%3A%5B%22false%22%5D%7D"
 
     private let http: UnixSocketHTTPClient
 
@@ -35,6 +37,17 @@ struct DockerClient: Sendable {
             let path = "/containers/\(containerID)/\(action.rawValue)"
             _ = try await send("POST", path, timeout: Self.actionTimeout, acceptedStatusCodes: [304])
         }
+    }
+
+    func reclaimableBytes() async throws(ContainerRuntimeError) -> UInt64 {
+        let response = try await send("GET", "/system/df", timeout: Self.diskTimeout)
+        return try decode(DockerDiskUsagePayload.self, from: response).reclaimableBytes
+    }
+
+    func prune() async throws(ContainerRuntimeError) {
+        _ = try await send("POST", Self.pruneAllUnusedImagesPath, timeout: Self.diskTimeout)
+        _ = try await send("POST", "/build/prune", timeout: Self.diskTimeout)
+        _ = try await send("POST", "/volumes/prune", timeout: Self.diskTimeout)
     }
 
     private func send(

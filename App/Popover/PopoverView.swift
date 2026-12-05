@@ -47,6 +47,7 @@ struct PopoverView: View {
             )
             TopProcessesSection(topProcesses: systemMonitor.topProcesses)
             SystemInfoSection(info: systemMonitor.systemInfo)
+            DiskCleanupSection()
             ContainersSection()
             FooterBar()
                 .padding(.horizontal, 4)

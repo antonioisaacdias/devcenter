@@ -6,6 +6,7 @@ import SwiftUI
 struct DevCenterApp: App {
     @State private var systemMonitor: SystemMonitor
     @State private var containerMonitor: ContainerMonitor
+    @State private var diskCleanupMonitor: DiskCleanupMonitor
     @AppStorage(SettingsKeys.pollingBaseSeconds) private var pollingBaseSeconds = PollingPlan.defaultBaseSeconds
     @AppStorage(SettingsKeys.alertCPUElevatedPercent) private var alertCPUElevatedPercent = AlertThresholds
         .defaultCPUElevatedPercent
@@ -22,7 +23,9 @@ struct DevCenterApp: App {
         // Popover content does not exist until the first click, so live polling starts here.
         system.start()
         _systemMonitor = State(initialValue: system)
-        _containerMonitor = State(initialValue: ContainerMonitor(runtime: ColimaDockerRuntime(), plan: plan))
+        let runtime = ColimaDockerRuntime()
+        _containerMonitor = State(initialValue: ContainerMonitor(runtime: runtime, plan: plan))
+        _diskCleanupMonitor = State(initialValue: DiskCleanupMonitor(runtime: runtime))
     }
 
     var body: some Scene {
@@ -30,6 +33,7 @@ struct DevCenterApp: App {
             PopoverView()
                 .environment(systemMonitor)
                 .environment(containerMonitor)
+                .environment(diskCleanupMonitor)
         } label: {
             MenuBarIcon(level: systemMonitor.alertLevel)
         }

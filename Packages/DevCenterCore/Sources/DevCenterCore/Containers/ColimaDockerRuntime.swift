@@ -32,6 +32,14 @@ public struct ColimaDockerRuntime: ContainerRuntime {
         try await colima.perform(action, on: profile)
     }
 
+    public func reclaimableBytes(in profile: ColimaProfile) async throws(ContainerRuntimeError) -> UInt64 {
+        try await dockerClient(for: profile).reclaimableBytes()
+    }
+
+    public func prune(in profile: ColimaProfile) async throws(ContainerRuntimeError) {
+        try await dockerClient(for: profile).prune()
+    }
+
     private func dockerClient(for profile: ColimaProfile) -> DockerClient {
         DockerClient(socketPath: colima.dockerSocketPath(for: profile))
     }

@@ -44,3 +44,15 @@ struct DockerPayloadTests {
         #expect(payload.toStats().cpu.onlineCPUs == 1)
     }
 }
+
+struct DockerDiskUsagePayloadTests {
+    @Test func reclaimableCountsUnusedImagesAnonymousVolumesAndIdleBuildCache() throws {
+        let payload = try JSONDecoder().decode(DockerDiskUsagePayload.self, from: try Fixture.data("system-df.json"))
+        #expect(payload.reclaimableBytes == 400 + 50 + 40 + 30)
+    }
+
+    @Test func missingSectionsCountAsEmpty() throws {
+        let payload = try JSONDecoder().decode(DockerDiskUsagePayload.self, from: Data("{}".utf8))
+        #expect(payload.reclaimableBytes == 0)
+    }
+}

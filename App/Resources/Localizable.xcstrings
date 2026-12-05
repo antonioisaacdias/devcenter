@@ -2,6 +2,16 @@
   "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
+    "%@ not opened in 30+ days": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sem abrir há mais de 30 dias"
+          }
+        }
+      }
+    },
     "%lld CPU · %@": {
       "localizations": {
         "pt-BR": {
@@ -18,6 +28,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld s"
+          }
+        }
+      }
+    },
+    "Analyze": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analisar"
+          }
+        }
+      }
+    },
+    "Analyze again": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analisar de novo"
           }
         }
       }
@@ -88,6 +118,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "CPU · Memória"
+          }
+        }
+      }
+    },
+    "Can be freed": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pode ser liberado"
           }
         }
       }
@@ -172,6 +212,26 @@
         }
       }
     },
+    "Delete": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar"
+          }
+        }
+      }
+    },
+    "Delete %@ (%@)?": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar %@ (%@)?"
+          }
+        }
+      }
+    },
     "DevCenter": {
       "localizations": {
         "pt-BR": {
@@ -182,12 +242,42 @@
         }
       }
     },
+    "DevCenter needs Full Disk Access to read this folder": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O DevCenter precisa de Acesso Total ao Disco para ler esta pasta"
+          }
+        }
+      }
+    },
+    "Disk cleanup": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpeza de disco"
+          }
+        }
+      }
+    },
     "Disk used / total": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Disco usado / total"
+          }
+        }
+      }
+    },
+    "Docker": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Docker"
           }
         }
       }
@@ -222,6 +312,16 @@
         }
       }
     },
+    "Downloads": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloads"
+          }
+        }
+      }
+    },
     "Free": {
       "localizations": {
         "pt-BR": {
@@ -238,6 +338,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Geral"
+          }
+        }
+      }
+    },
+    "Gradle cache": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache do Gradle"
+          }
+        }
+      }
+    },
+    "Grant access": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir acesso"
+          }
+        }
+      }
+    },
+    "Homebrew cache": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache do Homebrew"
           }
         }
       }
@@ -278,6 +408,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carga média (1, 5, 15 min)"
+          }
+        }
+      }
+    },
+    "Logs": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logs"
+          }
+        }
+      }
+    },
+    "Maven repository": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repositório do Maven"
           }
         }
       }
@@ -378,6 +528,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Laranja quando a CPU chegar a"
+          }
+        }
+      }
+    },
+    "Other app caches": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outros caches de apps"
           }
         }
       }
@@ -522,6 +682,26 @@
         }
       }
     },
+    "Show in Finder": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar no Finder"
+          }
+        }
+      }
+    },
+    "Some files could not be deleted": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alguns arquivos não puderam ser apagados"
+          }
+        }
+      }
+    },
     "Start": {
       "localizations": {
         "pt-BR": {
@@ -612,6 +792,16 @@
         }
       }
     },
+    "SwiftPM cache": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache do SwiftPM"
+          }
+        }
+      }
+    },
     "System": {
       "localizations": {
         "pt-BR": {
@@ -642,12 +832,32 @@
         }
       }
     },
+    "Trash": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lixeira"
+          }
+        }
+      }
+    },
     "Unexpected response from Docker": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Resposta inesperada do Docker"
+          }
+        }
+      }
+    },
+    "Unused images, build cache and anonymous volumes": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imagens sem uso, build cache e volumes anônimos"
           }
         }
       }
@@ -698,6 +908,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fixa"
+          }
+        }
+      }
+    },
+    "Xcode DerivedData": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DerivedData do Xcode"
+          }
+        }
+      }
+    },
+    "Xcode device support": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suporte a dispositivos do Xcode"
+          }
+        }
+      }
+    },
+    "Yarn cache": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache do Yarn"
+          }
+        }
+      }
+    },
+    "npm cache": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache do npm"
+          }
+        }
+      }
+    },
+    "pip cache": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache do pip"
+          }
+        }
+      }
+    },
+    "pnpm store": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Store do pnpm"
+          }
+        }
+      }
+    },
+    "~/Library/Caches, except the caches listed above": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~/Library/Caches, exceto os caches acima"
           }
         }
       }

@@ -7,4 +7,5 @@ public enum Log {
     static let system = Logger(subsystem: subsystem, category: "System")
     static let process = Logger(subsystem: subsystem, category: "Process")
     static let containers = Logger(subsystem: subsystem, category: "Containers")
+    static let diskCleanup = Logger(subsystem: subsystem, category: "DiskCleanup")
 }
