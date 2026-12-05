@@ -5,4 +5,6 @@ enum SettingsKeys {
     static let alertCPUCriticalPercent = "alertCPUCriticalPercent"
     static let alertWindowSeconds = "alertWindowSeconds"
     static let alertMemoryPressureRule = "alertMemoryPressureRule"
+    static let diskCleanupProjectFolders = "diskCleanupProjectFolders"
+    static let diskCleanupIncludesNodeModules = "diskCleanupIncludesNodeModules"
 }

@@ -22,12 +22,42 @@
         }
       }
     },
+    "%lld folders": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld pastas"
+          }
+        }
+      }
+    },
     "%lld s": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld s"
+          }
+        }
+      }
+    },
+    ".angular, .next and Maven target folders in your project folders": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pastas .angular, .next e target do Maven nas suas pastas de projeto"
+          }
+        }
+      }
+    },
+    "Add folder…": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar pasta…"
           }
         }
       }
@@ -78,6 +108,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bateria (carregando)"
+          }
+        }
+      }
+    },
+    "Build caches (.angular, .next, Maven target) are searched in these folders. node_modules comes back only after npm install.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os caches de build (.angular, .next, target do Maven) são procurados nestas pastas. node_modules só volta depois de npm install."
           }
         }
       }
@@ -382,6 +422,16 @@
         }
       }
     },
+    "Include node_modules": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incluir node_modules"
+          }
+        }
+      }
+    },
     "Language": {
       "localizations": {
         "pt-BR": {
@@ -548,6 +598,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Intervalo de atualização"
+          }
+        }
+      }
+    },
+    "Project build caches": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caches de build de projetos"
           }
         }
       }
@@ -942,6 +1002,26 @@
         }
       }
     },
+    "node_modules": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "node_modules"
+          }
+        }
+      }
+    },
+    "node_modules folders in your project folders. Run npm install to restore them.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pastas node_modules nas suas pastas de projeto. Rode npm install para recriá-las."
+          }
+        }
+      }
+    },
     "npm cache": {
       "localizations": {
         "pt-BR": {
@@ -968,6 +1048,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Store do pnpm"
+          }
+        }
+      }
+    },
+    "uv cache": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache do uv"
           }
         }
       }

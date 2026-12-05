@@ -26,6 +26,36 @@ enum FileTree {
         return result
     }
 
+    static func findDirectories<Match>(
+        in roots: [URL],
+        skippingNames skippedNames: Set<String>,
+        classify: (URL) -> Match?
+    ) -> [(url: URL, match: Match)] {
+        let keys: [URLResourceKey] = [.isDirectoryKey, .isSymbolicLinkKey, .isPackageKey]
+        var found: [(url: URL, match: Match)] = []
+        for root in roots {
+            guard
+                let enumerator = FileManager.default.enumerator(
+                    at: root, includingPropertiesForKeys: keys, options: [], errorHandler: { _, _ in true })
+            else {
+                continue
+            }
+            for case let url as URL in enumerator {
+                let values = try? url.resourceValues(forKeys: Set(keys))
+                guard values?.isDirectory == true, values?.isSymbolicLink != true else {
+                    continue
+                }
+                if let match = classify(url) {
+                    found.append((url, match))
+                    enumerator.skipDescendants()
+                } else if values?.isPackage == true || skippedNames.contains(url.lastPathComponent) {
+                    enumerator.skipDescendants()
+                }
+            }
+        }
+        return found
+    }
+
     static func allocatedBytes(of entries: [URL]) -> UInt64 {
         entries.reduce(0) { $0 + allocatedBytes(of: $1) }
     }

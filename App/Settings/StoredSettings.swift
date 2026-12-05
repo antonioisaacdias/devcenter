@@ -23,6 +23,29 @@ enum StoredSettings {
         )
     }
 
+    static let defaultProjectFolders = URL(fileURLWithPath: NSHomeDirectory()).appending(path: "Desktop").path
+    private static let projectFolderSeparator = "\n"
+
+    static func projectFolders(in defaults: UserDefaults = .standard) -> String {
+        defaults.string(forKey: SettingsKeys.diskCleanupProjectFolders) ?? defaultProjectFolders
+    }
+
+    static func includesNodeModules(in defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: SettingsKeys.diskCleanupIncludesNodeModules)
+    }
+
+    static func projectFolderPaths(from stored: String) -> [String] {
+        stored.components(separatedBy: projectFolderSeparator).filter { !$0.isEmpty }
+    }
+
+    static func projectFolderURLs(from stored: String) -> [URL] {
+        projectFolderPaths(from: stored).map { URL(fileURLWithPath: $0, isDirectory: true) }
+    }
+
+    static func storedProjectFolders(_ paths: [String]) -> String {
+        paths.joined(separator: projectFolderSeparator)
+    }
+
     private static func integer(_ key: String, in defaults: UserDefaults) -> Int? {
         defaults.object(forKey: key) as? Int
     }

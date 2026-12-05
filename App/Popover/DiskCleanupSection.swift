@@ -27,6 +27,11 @@ struct DiskCleanupSection: View {
             }
             ForEach(visibleItems, id: \.self) { item in
                 row(item)
+                if let entries = monitor.projectEntries[item], !entries.isEmpty {
+                    ProjectCacheList(entries: entries, cleaningIDs: monitor.cleaningEntryIDs) { entry in
+                        monitor.clean(entry, of: item)
+                    }
+                }
             }
         }
     }

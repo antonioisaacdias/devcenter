@@ -4,6 +4,10 @@ import Foundation
 extension DiskCleanupItem {
     var title: String {
         switch self {
+        case .projectBuildCaches:
+            return String(localized: "Project build caches")
+        case .nodeModules:
+            return String(localized: "node_modules")
         case .xcodeDerivedData:
             return String(localized: "Xcode DerivedData")
         case .xcodeDeviceSupport:
@@ -26,6 +30,8 @@ extension DiskCleanupItem {
             return String(localized: "pip cache")
         case .swiftPM:
             return String(localized: "SwiftPM cache")
+        case .uv:
+            return String(localized: "uv cache")
         case .otherCaches:
             return String(localized: "Other app caches")
         case .logs:
@@ -39,6 +45,10 @@ extension DiskCleanupItem {
 
     var hint: String {
         switch self {
+        case .projectBuildCaches:
+            return String(localized: ".angular, .next and Maven target folders in your project folders")
+        case .nodeModules:
+            return String(localized: "node_modules folders in your project folders. Run npm install to restore them.")
         case .docker:
             return String(localized: "Unused images, build cache and anonymous volumes")
         case .otherCaches:

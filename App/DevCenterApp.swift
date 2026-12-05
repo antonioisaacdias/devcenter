@@ -15,6 +15,9 @@ struct DevCenterApp: App {
     @AppStorage(SettingsKeys.alertWindowSeconds) private var alertWindowSeconds = AlertThresholds.defaultWindowSeconds
     @AppStorage(SettingsKeys.alertMemoryPressureRule) private var alertMemoryPressureRule = AlertThresholds
         .defaultMemoryPressureRule
+    @AppStorage(SettingsKeys.diskCleanupProjectFolders) private var projectFolders = StoredSettings
+        .defaultProjectFolders
+    @AppStorage(SettingsKeys.diskCleanupIncludesNodeModules) private var includesNodeModules = false
 
     init() {
         let plan = StoredSettings.pollingPlan()
@@ -25,7 +28,12 @@ struct DevCenterApp: App {
         _systemMonitor = State(initialValue: system)
         let runtime = ColimaDockerRuntime()
         _containerMonitor = State(initialValue: ContainerMonitor(runtime: runtime, plan: plan))
-        _diskCleanupMonitor = State(initialValue: DiskCleanupMonitor(runtime: runtime))
+        _diskCleanupMonitor = State(
+            initialValue: DiskCleanupMonitor(
+                runtime: runtime,
+                projectFolders: StoredSettings.projectFolderURLs(from: StoredSettings.projectFolders()),
+                includesNodeModules: StoredSettings.includesNodeModules()
+            ))
     }
 
     var body: some Scene {
@@ -46,10 +54,23 @@ struct DevCenterApp: App {
         .onChange(of: alertThresholds) { _, newThresholds in
             systemMonitor.setAlertThresholds(newThresholds)
         }
+        .onChange(of: projectFolders) {
+            updateProjectSearch()
+        }
+        .onChange(of: includesNodeModules) {
+            updateProjectSearch()
+        }
 
         Settings {
             SettingsView()
         }
+    }
+
+    private func updateProjectSearch() {
+        diskCleanupMonitor.setProjectSearch(
+            folders: StoredSettings.projectFolderURLs(from: projectFolders),
+            includesNodeModules: includesNodeModules
+        )
     }
 
     private var alertThresholds: AlertThresholds {

@@ -1,5 +1,6 @@
 import DevCenterCore
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct SettingsView: View {
     private static let cpuPercentStep = 5
@@ -13,6 +14,10 @@ struct SettingsView: View {
     @AppStorage(SettingsKeys.alertWindowSeconds) private var alertWindowSeconds = AlertThresholds.defaultWindowSeconds
     @AppStorage(SettingsKeys.alertMemoryPressureRule) private var alertMemoryPressureRule = AlertThresholds
         .defaultMemoryPressureRule
+    @AppStorage(SettingsKeys.diskCleanupProjectFolders) private var projectFolders = StoredSettings
+        .defaultProjectFolders
+    @AppStorage(SettingsKeys.diskCleanupIncludesNodeModules) private var includesNodeModules = false
+    @State private var isChoosingProjectFolder = false
     @State private var isLaunchAtLoginEnabled = LaunchAtLogin.isEnabled
     @State private var language = AppLanguage.current
     @State private var needsRelaunch = false
@@ -57,6 +62,8 @@ struct SettingsView: View {
                 )
                 .foregroundStyle(.secondary)
             }
+
+            diskCleanupSection
         }
         .formStyle(.grouped)
         .frame(width: 440)
@@ -83,6 +90,62 @@ struct SettingsView: View {
     private var criticalRange: ClosedRange<Int> {
         let lower = min(max(alertCPUElevatedPercent, Self.cpuPercentFloor), AlertThresholds.maximumCPUPercent)
         return lower...AlertThresholds.maximumCPUPercent
+    }
+
+    private var projectFolderPaths: [String] {
+        StoredSettings.projectFolderPaths(from: projectFolders)
+    }
+
+    private var diskCleanupSection: some View {
+        Section {
+            ForEach(projectFolderPaths, id: \.self) { path in
+                HStack {
+                    Text(verbatim: (path as NSString).abbreviatingWithTildeInPath)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    Spacer()
+                    Button {
+                        removeProjectFolder(path)
+                    } label: {
+                        Image(systemName: "minus.circle")
+                    }
+                    .buttonStyle(.borderless)
+                    .help("Remove")
+                }
+            }
+            Button("Add folder…") {
+                isChoosingProjectFolder = true
+            }
+            .fileImporter(
+                isPresented: $isChoosingProjectFolder,
+                allowedContentTypes: [.folder],
+                allowsMultipleSelection: true
+            ) { result in
+                if case .success(let urls) = result {
+                    addProjectFolders(urls)
+                }
+            }
+            Toggle("Include node_modules", isOn: $includesNodeModules)
+        } header: {
+            Text("Disk cleanup")
+        } footer: {
+            Text(
+                "Build caches (.angular, .next, Maven target) are searched in these folders. node_modules comes back only after npm install."
+            )
+            .foregroundStyle(.secondary)
+        }
+    }
+
+    private func addProjectFolders(_ urls: [URL]) {
+        var paths = projectFolderPaths
+        for path in urls.map(\.path) where !paths.contains(path) {
+            paths.append(path)
+        }
+        projectFolders = StoredSettings.storedProjectFolders(paths)
+    }
+
+    private func removeProjectFolder(_ path: String) {
+        projectFolders = StoredSettings.storedProjectFolders(projectFolderPaths.filter { $0 != path })
     }
 
     @ViewBuilder

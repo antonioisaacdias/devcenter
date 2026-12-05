@@ -36,5 +36,6 @@ struct ColimaCLITests {
         let profile = ColimaProfile(name: "work", isRunning: false, cpuCount: 2, memoryBytes: 0, runtime: "docker")
         #expect(ColimaCLI.arguments(for: .start, on: profile) == ["start", "--profile", "work"])
         #expect(ColimaCLI.arguments(for: .stop, on: profile) == ["stop", "--profile", "work"])
+        #expect(ColimaCLI.trimArguments(for: profile) == ["ssh", "--profile", "work", "--", "sudo", "fstrim", "--all"])
     }
 }

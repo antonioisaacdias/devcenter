@@ -7,6 +7,7 @@ struct ColimaCLI: Sendable {
     /// Booting the VM can take minutes on a cold start (image check, VM boot, Docker start).
     private static let startTimeout: Duration = .seconds(300)
     private static let stopTimeout: Duration = .seconds(120)
+    private static let trimTimeout: Duration = .seconds(120)
 
     let colimaHome: URL
     private let runner = ProcessRunner()
@@ -58,6 +59,30 @@ struct ColimaCLI: Sendable {
         guard output.exitCode == 0 else {
             throw .colimaFailed(exitCode: output.exitCode)
         }
+    }
+
+    func trimDisk(of profile: ColimaProfile) async throws(ContainerRuntimeError) {
+        guard let executableURL else {
+            throw .colimaNotInstalled
+        }
+        let output: ProcessOutput
+        do {
+            output = try await runner.run(
+                executableURL,
+                arguments: Self.trimArguments(for: profile),
+                timeout: Self.trimTimeout,
+                capturesOutput: false
+            )
+        } catch {
+            throw Self.runtimeError(for: error)
+        }
+        guard output.exitCode == 0 else {
+            throw .colimaFailed(exitCode: output.exitCode)
+        }
+    }
+
+    static func trimArguments(for profile: ColimaProfile) -> [String] {
+        ["ssh", "--profile", profile.name, "--", "sudo", "fstrim", "--all"]
     }
 
     static func arguments(for action: ProfileAction, on profile: ColimaProfile) -> [String] {

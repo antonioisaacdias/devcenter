@@ -9,6 +9,27 @@ struct DiskCleanupMonitorTests {
     private let profile = ColimaProfile(
         name: "default", isRunning: true, cpuCount: 4, memoryBytes: 0, runtime: "docker")
 
+    private func makeMonitor(
+        home: TemporaryHome,
+        runtime: FakeContainerRuntime = FakeContainerRuntime(),
+        includesNodeModules: Bool = false
+    ) -> DiskCleanupMonitor {
+        DiskCleanupMonitor(
+            runtime: runtime,
+            projectFolders: [home.url.appending(path: "Projects")],
+            includesNodeModules: includesNodeModules,
+            home: home.url)
+    }
+
+    private func makeProjects(in home: TemporaryHome) throws {
+        try home.file("Projects/web/.angular/cache/a.bin", bytes: Self.fileBytes)
+        try home.file("Projects/web/node_modules/lib/.angular/cache/b.bin", bytes: Self.fileBytes)
+        try home.file("Projects/site/.next/server/c.bin", bytes: Self.fileBytes)
+        try home.file("Projects/api/pom.xml", bytes: 1)
+        try home.file("Projects/api/target/classes/d.bin", bytes: Self.fileBytes)
+        try home.file("Projects/notes/target/keep.bin", bytes: Self.fileBytes)
+    }
+
     private func bytes(_ state: DiskCleanupState?) -> UInt64? {
         guard case .measured(let bytes) = state else {
             return nil
@@ -32,7 +53,7 @@ struct DiskCleanupMonitorTests {
         let home = try TemporaryHome()
         defer { home.remove() }
         try home.file("Library/Developer/Xcode/DerivedData/App-abc/build.o", bytes: Self.fileBytes)
-        let monitor = DiskCleanupMonitor(runtime: FakeContainerRuntime(), home: home.url)
+        let monitor = makeMonitor(home: home)
 
         await monitor.analyzeAll()
 
@@ -46,7 +67,7 @@ struct DiskCleanupMonitorTests {
         let home = try TemporaryHome()
         defer { home.remove() }
         try home.file("Library/Developer/Xcode/DerivedData/App-abc/build.o", bytes: Self.fileBytes)
-        let monitor = DiskCleanupMonitor(runtime: FakeContainerRuntime(), home: home.url)
+        let monitor = makeMonitor(home: home)
         await monitor.analyzeAll()
 
         await monitor.performClean(.xcodeDerivedData)
@@ -61,7 +82,7 @@ struct DiskCleanupMonitorTests {
         let home = try TemporaryHome()
         defer { home.remove() }
         try home.file("Downloads/report.pdf", bytes: Self.fileBytes)
-        let monitor = DiskCleanupMonitor(runtime: FakeContainerRuntime(), home: home.url)
+        let monitor = makeMonitor(home: home)
         await monitor.analyzeAll()
 
         await monitor.performClean(.downloads)
@@ -77,7 +98,7 @@ struct DiskCleanupMonitorTests {
         let stopped = ColimaProfile(name: "other", isRunning: false, cpuCount: 2, memoryBytes: 0, runtime: "docker")
         await runtime.setProfiles(.success([profile, stopped]))
         await runtime.setReclaimable(.success(500))
-        let monitor = DiskCleanupMonitor(runtime: runtime, home: home.url)
+        let monitor = makeMonitor(home: home, runtime: runtime)
         await monitor.analyzeAll()
         #expect(bytes(monitor.states[.docker]) == 500)
 
@@ -93,7 +114,7 @@ struct DiskCleanupMonitorTests {
         let runtime = FakeContainerRuntime()
         await runtime.setProfiles(.success([profile]))
         await runtime.setReclaimable(.failure(.dockerUnreachable))
-        let monitor = DiskCleanupMonitor(runtime: runtime, home: home.url)
+        let monitor = makeMonitor(home: home, runtime: runtime)
 
         await monitor.analyzeAll()
 
@@ -104,10 +125,83 @@ struct DiskCleanupMonitorTests {
         let home = try TemporaryHome()
         defer { home.remove() }
         try home.file("Downloads/report.pdf", bytes: Self.fileBytes)
-        let monitor = DiskCleanupMonitor(runtime: FakeContainerRuntime(), home: home.url)
+        let monitor = makeMonitor(home: home)
 
         await monitor.analyzeAll()
 
         #expect(monitor.reclaimableBytes == 0)
+    }
+
+    @Test func projectCachesAreFoundOutsideNodeModulesAndMavenTargetNeedsPom() async throws {
+        let home = try TemporaryHome()
+        defer { home.remove() }
+        try makeProjects(in: home)
+        let monitor = makeMonitor(home: home)
+
+        await monitor.analyzeAll()
+
+        let names = (monitor.projectEntries[.projectBuildCaches] ?? []).map {
+            $0.url.deletingLastPathComponent().lastPathComponent + "/" + $0.url.lastPathComponent
+        }
+        #expect(Set(names) == ["web/.angular", "site/.next", "api/target"])
+        #expect(monitor.states[.nodeModules] == nil)
+    }
+
+    @Test func nodeModulesAreMeasuredOnlyWhenIncluded() async throws {
+        let home = try TemporaryHome()
+        defer { home.remove() }
+        try makeProjects(in: home)
+        let monitor = makeMonitor(home: home, includesNodeModules: true)
+
+        await monitor.analyzeAll()
+
+        #expect(monitor.projectEntries[.nodeModules]?.count == 1)
+        #expect(try #require(bytes(monitor.states[.nodeModules])) >= UInt64(Self.fileBytes))
+    }
+
+    @Test func cleaningOneProjectEntryKeepsTheOthers() async throws {
+        let home = try TemporaryHome()
+        defer { home.remove() }
+        try makeProjects(in: home)
+        let monitor = makeMonitor(home: home)
+        await monitor.analyzeAll()
+        let entries = try #require(monitor.projectEntries[.projectBuildCaches])
+        let angular = try #require(entries.first { $0.url.lastPathComponent == ".angular" })
+        let totalBefore = try #require(bytes(monitor.states[.projectBuildCaches]))
+
+        await monitor.performClean(angular, of: .projectBuildCaches)
+
+        #expect(!home.exists("Projects/web/.angular"))
+        #expect(home.exists("Projects/site/.next"))
+        #expect(monitor.projectEntries[.projectBuildCaches]?.count == 2)
+        #expect(bytes(monitor.states[.projectBuildCaches]) == totalBefore - angular.bytes)
+        #expect(monitor.cleaningEntryIDs.isEmpty)
+    }
+
+    @Test func cleaningProjectCachesRemovesEveryEntry() async throws {
+        let home = try TemporaryHome()
+        defer { home.remove() }
+        try makeProjects(in: home)
+        let monitor = makeMonitor(home: home)
+        await monitor.analyzeAll()
+
+        await monitor.performClean(.projectBuildCaches)
+
+        #expect(bytes(monitor.states[.projectBuildCaches]) == 0)
+        #expect(home.exists("Projects/web/node_modules/lib/.angular"))
+        #expect(home.exists("Projects/notes/target/keep.bin"))
+        #expect(home.exists("Projects/api/pom.xml"))
+    }
+
+    @Test func noProjectFoldersHideProjectItems() async throws {
+        let home = try TemporaryHome()
+        defer { home.remove() }
+        let monitor = DiskCleanupMonitor(
+            runtime: FakeContainerRuntime(), projectFolders: [], includesNodeModules: true, home: home.url)
+
+        await monitor.analyzeAll()
+
+        #expect(monitor.states[.projectBuildCaches] == nil)
+        #expect(monitor.states[.nodeModules] == nil)
     }
 }

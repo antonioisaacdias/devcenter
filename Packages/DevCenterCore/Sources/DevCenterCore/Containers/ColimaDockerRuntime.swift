@@ -38,6 +38,13 @@ public struct ColimaDockerRuntime: ContainerRuntime {
 
     public func prune(in profile: ColimaProfile) async throws(ContainerRuntimeError) {
         try await dockerClient(for: profile).prune()
+        do {
+            try await colima.trimDisk(of: profile)
+        } catch {
+            Log.diskCleanup.error(
+                "Trimming the disk of \(profile.name, privacy: .public) failed: \(String(describing: error), privacy: .public)"
+            )
+        }
     }
 
     private func dockerClient(for profile: ColimaProfile) -> DockerClient {
