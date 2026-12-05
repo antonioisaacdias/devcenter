@@ -89,6 +89,23 @@ public final class DiskCleanupMonitor {
         }
     }
 
+    public func clean(items: [DiskCleanupItem], entries: [DiskCleanupItem: [DiskCleanupEntry]]) {
+        Task {
+            await performClean(items: items, entries: entries)
+        }
+    }
+
+    func performClean(items: [DiskCleanupItem], entries: [DiskCleanupItem: [DiskCleanupEntry]]) async {
+        for item in items {
+            await performClean(item)
+        }
+        for (item, itemEntries) in entries where !items.contains(item) {
+            for entry in itemEntries {
+                await performClean(entry, of: item)
+            }
+        }
+    }
+
     func analyzeAll() async {
         guard !isBusy else {
             return

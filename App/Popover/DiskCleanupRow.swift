@@ -8,9 +8,11 @@ struct DiskCleanupRow: View {
     let state: DiskCleanupState
     let isIncomplete: Bool
     let isCleanable: Bool
+    let selection: SelectionMark?
     let onClean: () -> Void
     let onReveal: () -> Void
     let onGrantAccess: () -> Void
+    let onToggleSelection: () -> Void
 
     @State private var isConfirming = false
 
@@ -33,7 +35,7 @@ struct DiskCleanupRow: View {
                     .font(.caption)
                     .foregroundStyle(.red)
             }
-            if isConfirming, case .measured(let bytes) = state {
+            if isConfirming, selection == nil, case .measured(let bytes) = state {
                 ConfirmationBar(
                     message: "Delete \(title) (\(MetricFormat.bytes(bytes)))?",
                     confirmTitle: "Delete",
@@ -71,7 +73,9 @@ struct DiskCleanupRow: View {
 
     @ViewBuilder
     private var actionButton: some View {
-        if isCleanable {
+        if let selection, isCleanable {
+            SelectionBox(mark: selection, onToggle: onToggleSelection)
+        } else if isCleanable {
             Button {
                 isConfirming = true
             } label: {

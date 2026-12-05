@@ -42,6 +42,16 @@
         }
       }
     },
+    "%lld selected (%@)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld selecionados (%@)"
+          }
+        }
+      }
+    },
     ".angular, .next and Maven target folders in your project folders": {
       "localizations": {
         "pt-BR": {
@@ -268,6 +278,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apagar %@ (%@)?"
+          }
+        }
+      }
+    },
+    "Delete %lld items (%@)?": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar %lld itens (%@)?"
+          }
+        }
+      }
+    },
+    "Delete…": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar…"
           }
         }
       }
@@ -718,6 +748,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Amostra"
+          }
+        }
+      }
+    },
+    "Select": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selecionar"
           }
         }
       }

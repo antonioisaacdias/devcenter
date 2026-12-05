@@ -204,4 +204,24 @@ struct DiskCleanupMonitorTests {
         #expect(monitor.states[.projectBuildCaches] == nil)
         #expect(monitor.states[.nodeModules] == nil)
     }
+
+    @Test func cleaningASelectionRemovesOnlyTheSelectedItemsAndEntries() async throws {
+        let home = try TemporaryHome()
+        defer { home.remove() }
+        try makeProjects(in: home)
+        try home.file("Library/Logs/app.log", bytes: Self.fileBytes)
+        try home.file(".m2/repository/lib.jar", bytes: Self.fileBytes)
+        let monitor = makeMonitor(home: home)
+        await monitor.analyzeAll()
+        let entries = try #require(monitor.projectEntries[.projectBuildCaches])
+        let next = try #require(entries.first { $0.url.lastPathComponent == ".next" })
+
+        await monitor.performClean(items: [.logs], entries: [.projectBuildCaches: [next]])
+
+        #expect(!home.exists("Library/Logs/app.log"))
+        #expect(!home.exists("Projects/site/.next"))
+        #expect(home.exists("Projects/web/.angular"))
+        #expect(home.exists(".m2/repository/lib.jar"))
+        #expect(!monitor.isBusy)
+    }
 }
