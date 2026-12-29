@@ -21,6 +21,7 @@ xcodebuild \
 mkdir -p build/dmg
 cp -R "build/dd/Build/Products/Release/$APP" build/dmg/
 ln -s /Applications build/dmg/Applications
+cp LICENSE.md build/dmg/
 hdiutil create -volname "DevCenter" -srcfolder build/dmg -format UDZO -ov "$DMG" >/dev/null
 
 rm -rf build
