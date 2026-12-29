@@ -1,8 +1,8 @@
-Required Notice: Copyright 2026 Antonio Dias (https://github.com/antonioisaacdias)
-
 # PolyForm Noncommercial License 1.0.0
 
 <https://polyformproject.org/licenses/noncommercial/1.0.0>
+
+Required Notice: Copyright © 2026 DIAS LABS SERVICOS DE TI LTDA (CNPJ 65.673.716/0001-03)
 
 ## Acceptance
 
